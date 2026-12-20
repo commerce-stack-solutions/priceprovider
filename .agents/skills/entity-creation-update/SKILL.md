@@ -1,6 +1,6 @@
 ---
 name: entity-creation-update
-description: 'Skill for creating or updating a domain entity in the backend service and the frontend app'
+description: 'Use when creating a new full-stack domain entity or updating an existing entity across backend persistence, service, facade, REST API, and Angular frontend.'
 ---
 
 # Goal
@@ -105,11 +105,11 @@ pages that are required
 - make use $meta as expand parameter information on edit form pages / enum selector component
 
 ## Relevant Resources during this phase
-- see [development-guide.md](../../../apps/priceprovider/docs/development-guide.md)
+- see [010-development-guide.md](../../../apps/priceprovider/doc/020-development/010-development-guide.md)
 
 ## Translations
 Texts in templates (labels, form field names, button labels, Action names, Statuses, page names,etc..) need to be inserted via transloco translation keys. (introduce new translation keys only if really required)
 Make use of the [SKILL.md](../translation/SKILL.md)
 ### Relevant Resources during this phase
-- see [i18n-guide.md](../../../apps/priceprovider/docs/i18n-guide.md)
+- see [030-i18n-guide.md](../../../apps/priceprovider/doc/020-development/030-i18n-guide.md)
 
