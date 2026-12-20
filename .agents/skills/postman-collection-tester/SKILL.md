@@ -1,6 +1,6 @@
 ---
 name: postman-collection-tester
-description: 'Skill for running and maintaining the Postman collection integration tests for the Price Provider Service API'
+description: 'Use when running, debugging, or updating the Price Provider Service API Postman collection integration tests with Newman.'
 ---
 
 # Goal

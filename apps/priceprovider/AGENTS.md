@@ -5,16 +5,16 @@ The PriceProvider Angular frontend is structured around pages, each composed of 
 ## AI Agent Skills
 
 The following skills are particularly relevant when working on the frontend:
-- [**Entity Creation & Update (Frontend Phase)**](../../.github/skills/entity-creation-update/SKILL.md#phase-5---frontend--app-for-new-types-group-and-organization): Phase 5 provides guidance on implementing list views, detail views, and forms.
-- [**Angular Components**](../../.github/skills/angular-components/SKILL.md): Developing modern Angular components using signals, standalone components, and reusable UI patterns.
-- [**Security & RBAC (Frontend)**](../../.github/skills/security-rbac/SKILL.md#frontend-implementation): Implementing permission-based UI access control and OIDC authentication.
-- [**Translation**](../../.github/skills/translation/SKILL.md): Managing i18n translation keys in the Angular application.
+- [**Entity Creation & Update (Frontend Phase)**](../../.agents/skills/entity-creation-update/SKILL.md#phase-5---frontend--app-for-new-types-group-and-organization): Phase 5 provides guidance on implementing list views, detail views, and forms.
+- [**Angular Components**](../../.agents/skills/angular-components/SKILL.md): Developing modern Angular components using signals, standalone components, and reusable UI patterns.
+- [**Security & RBAC (Frontend)**](../../.agents/skills/security-rbac/SKILL.md#frontend-implementation): Implementing permission-based UI access control and OIDC authentication.
+- [**Translation**](../../.agents/skills/translation/SKILL.md): Managing i18n translation keys in the Angular application.
 
 ## Documentation
 
 For detailed development guides, component documentation, and implementation examples, see:
-- [Development Guide](docs/development-guide.md) - Comprehensive development patterns and best practices
-- [Component Documentation](docs/components/) - Detailed documentation for reusable components
+- [Development Guide](doc/020-development/010-development-guide.md) - Comprehensive development patterns and best practices
+- [Component Documentation](doc/040-components/) - Detailed documentation for reusable components
 
 ## Technology Stack
 
@@ -65,7 +65,7 @@ Angular 16+ introduced zoneless change detection, which removes the need for Zon
 - More predictable, explicit change detection
 - Smaller bundle size
 
-**Important:** In the price manager app zoneless change detection is activated, Angular does NOT automatically detect changes from async operations (e.g., HTTP requests, timers). You must use signals (prefferd) for reactive state, or manually trigger change detection.
+**Important:** In the price manager app zoneless change detection is activated, Angular does NOT automatically detect changes from async operations (e.g., HTTP requests, timers). You must use signals (preferred) for reactive state, or manually trigger change detection.
 
 ### Example: Using Signals for Reactive State
 
@@ -149,7 +149,7 @@ When creating new entities, use POST to `/create` endpoint (ID generated server-
 **Form Change Tracking**:
 Track original values and build JSON Patch operations from form changes.
 
-For detailed implementation examples including change tracking and PATCH operation building, see [Development Guide - REST API Communication](docs/development-guide.md#rest-api-communication).
+For detailed implementation examples including change tracking and PATCH operation building, see [Development Guide - REST API Communication](doc/020-development/010-development-guide.md#rest-api-communication).
 
 ## Pages and Components with Routes and URL Parameters
 
@@ -184,7 +184,7 @@ Autocomplete-enabled input for editing reference fields (foreign keys, entity re
 </app-reference-edit>
 ```
 
-**[View Full Documentation](docs/components/reference-edit.md)**
+**[View Full Documentation](doc/040-components/reference-edit.md)**
 
 #### `localized-stringfield-edit` Component
 Comprehensive solution for editing multi-language text fields in forms.
@@ -210,7 +210,7 @@ Comprehensive solution for editing multi-language text fields in forms.
 </app-localized-stringfield-edit>
 ```
 
-**[View Full Documentation](docs/components/localized-stringfield-edit.md)**
+**[View Full Documentation](doc/040-components/localized-stringfield-edit.md)**
 
 #### `localized-stringfield-view` Component
 Display component for multi-language fields in read-only/detail views.
@@ -277,4 +277,4 @@ When displaying validation errors from the backend:
 
 **Important**: Error messages from backend should NOT contain HTTP status codes, URLs, or technical details.
 
-For detailed error handling patterns and complete examples, see [Development Guide - Error Handling](docs/development-guide.md#error-handling).
+For detailed error handling patterns and complete examples, see [Development Guide - Error Handling](doc/020-development/010-development-guide.md#error-handling).

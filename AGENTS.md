@@ -1,8 +1,9 @@
 # AGENTS.md
 This repository contains two sub-projects:
 
-- subfolder `services/applications/priceprovider/` – the priceprovider service is a Java / Spring Boot backend using Gradle, see [AGENTS.md](services/applications/priceprovider/AGENTS.md) for project specific architecture, conventions, and development guidelines
-- subfolder `apps/priceprovider/` – the pricemanager app is an Angular frontend using Node.js and Bootstrap, see [AGENTS.md](apps/priceprovider/AGENTS.md) for project specific architecture, conventions, and development guidelines
+- subfolder `services/` – Java / Spring Boot backend (platform modules + `applications/priceprovider/`), using Gradle; see [services/AGENTS.md](services/AGENTS.md) for shared backend rules and [services/applications/priceprovider/AGENTS.md](services/applications/priceprovider/AGENTS.md) for app-specific details
+- subfolder `apps/priceprovider/` – the pricemanager app is an Angular frontend using Node.js and Bootstrap; see [apps/priceprovider/AGENTS.md](apps/priceprovider/AGENTS.md) for frontend rules
+- subfolder `apps-libs/` – shared Angular libraries (`core`, `corebusiness`); see [apps-libs/AGENTS.md](apps-libs/AGENTS.md) for library rules and build order
 
 Each project follows modern best practices and is structured for scalability, maintainability, and developer productivity.
 
@@ -68,15 +69,15 @@ Structured as a multi-module platform-to-application design to promote code reus
 
 ## AI Agent Skills
 
-To ensure consistency and quality in complex tasks, several specialized "skills" have been defined for AI agents. These are located in the `.github/skills/` directory and should be consulted when performing relevant tasks:
+To ensure consistency and quality in complex tasks, several specialized skills are located in `.agents/skills/` (using the open Agent Skills format) and should be consulted when performing relevant tasks:
 
-- [**Entity Creation & Update**](.github/skills/entity-creation-update/SKILL.md): Comprehensive guide for implementing new domain entities or updating existing ones across all layers (persistence, service, facade, REST API, and frontend).
-- [**Query Filtering**](.github/skills/query-filtering/SKILL.md): Adding Lucene-like query filtering support to entity endpoints in the backend service.
-- [**Bulk Operations**](.github/skills/bulk-operations/SKILL.md): Implementing bulk create-or-update operations with smart field matching or natural key matching.
-- [**Security & RBAC**](.github/skills/security-rbac/SKILL.md): Implementing role-based access control, JWT authentication, and organization-scoped data access.
-- [**Angular Components**](.github/skills/angular-components/SKILL.md): Developing modern Angular components using signals, standalone components, and reusable UI patterns.
-- [**Postman Collection Tester**](.github/skills/postman-collection-tester/SKILL.md): Instructions for running and maintaining integration tests using Newman and the project's Postman collection.
-- [**Translation**](.github/skills/translation/SKILL.md): Guidelines and tasks for managing multi-language support in both the backend and frontend.
+- [**Entity Creation & Update**](.agents/skills/entity-creation-update/SKILL.md): Comprehensive guide for implementing new domain entities or updating existing ones across all layers (persistence, service, facade, REST API, and frontend).
+- [**Query Filtering**](.agents/skills/query-filtering/SKILL.md): Adding Lucene-like query filtering support to entity endpoints in the backend service.
+- [**Bulk Operations**](.agents/skills/bulk-operations/SKILL.md): Implementing bulk create-or-update operations with smart field matching or natural key matching.
+- [**Security & RBAC**](.agents/skills/security-rbac/SKILL.md): Implementing role-based access control, JWT authentication, and organization-scoped data access.
+- [**Angular Components**](.agents/skills/angular-components/SKILL.md): Developing modern Angular components using signals, standalone components, and reusable UI patterns.
+- [**Postman Collection Tester**](.agents/skills/postman-collection-tester/SKILL.md): Instructions for running and maintaining integration tests using Newman and the project's Postman collection.
+- [**Translation**](.agents/skills/translation/SKILL.md): Guidelines and tasks for managing multi-language support in both the backend and frontend.
 
 ## Contribution Guidelines
 

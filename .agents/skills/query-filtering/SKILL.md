@@ -1,6 +1,6 @@
 ---
 name: query-filtering
-description: 'Skill for adding Lucene-like query filtering support to entity endpoints in the backend service'
+description: 'Use when adding or modifying Lucene-like query filtering (`q` parameter) on backend entity list endpoints across repository, service, facade, and controller layers.'
 ---
 
 # Goal

@@ -1,6 +1,6 @@
 ---
 name: security-rbac
-description: 'Skill for implementing RBAC (Role-Based Access Control) and OIDC security in both backend service and frontend app'
+description: 'Use when implementing or extending RBAC permissions, roles, JWT/OIDC authentication, or organization-scoped access control in the backend service or frontend app.'
 ---
 
 # Goal

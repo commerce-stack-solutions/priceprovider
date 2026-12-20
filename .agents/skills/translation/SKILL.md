@@ -1,6 +1,6 @@
 ---
 name: translation
-description: 'skill for creating and updating text and labels in the backend service and frontend'
+description: 'Use when adding, updating, or auditing localized UI labels, MessageKeys, or initialization data translations across the backend service and Angular frontend.'
 ---
 
 # General Guidelines for Translation Tasks
@@ -21,7 +21,7 @@ location of files with strings to translate:
 Please always check and update the files in these folders. Do not touch other files.
 
 # Resources
-- This technical guide [i18n-guide.md](../../../apps/priceprovider/docs/i18n-guide.md) helps to setup new translation keys and files, and contains best practices for translation work.
+- This technical guide [030-i18n-guide.md](../../../apps/priceprovider/doc/020-development/030-i18n-guide.md) helps to setup new translation keys and files, and contains best practices for translation work.
 
 # Translation Tasks
 For the translation work, please follow the tasks below. Each task focuses on a specific set of languages. Ensure that you work on all languges.

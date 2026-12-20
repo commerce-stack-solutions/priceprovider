@@ -1,6 +1,6 @@
 ---
 name: bulk-operations
-description: 'Skill for implementing bulk create-or-update operations with smart field matching in the backend service'
+description: 'Use when implementing bulk create-or-update endpoints with ID-based updates and smart field or natural-key matching in the backend service.'
 ---
 
 # Goal
