@@ -9,8 +9,7 @@ For editing multi-language text fields (names, descriptions, etc.). Mandatory la
 ```typescript
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { LocalizedStringfieldEditComponent } from './components/localized-stringfield-edit/localized-stringfield-edit.component';
-import { SessionService } from '../service/session.service';
+import { LocalizedStringfieldEditComponent, SessionService } from 'core';
 
 @Component({
   selector: 'app-product-form',
@@ -82,8 +81,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { ReferenceEditComponent, ReferenceDataSourceResult } from './components/reference-edit/reference-edit.component';
-import { SessionService } from '../service/session.service';
+import { ReferenceEditComponent, ReferenceDataSourceResult, SessionService } from 'core';
 
 @Component({
   selector: 'app-price-form',
