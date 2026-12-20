@@ -33,7 +33,8 @@ apps/priceprovider/                   # Angular frontend
 ├── public/                            # static assets (images, ...)
 ├── src/
 │   ├── app/
-│   │   ├── pages/<entity-name>/       # page components folder with page / entity related folders
+│   │   ├── components/<entity-name>/  # app-specific reusable components (create when needed; currently none)
+│   │   ├── pages/<entity-name>/       # page components folder with page / entity related folders (home, pricerow)
 │   │   ├── service/<entity-name>/     # app-specific services
 │   │   ├── shared/                    # shared interceptors, helpers
 │   │   ├── model/                     # app-specific models, guards
@@ -46,6 +47,12 @@ apps/priceprovider/                   # Angular frontend
 ├── Dockerfile
 └── dockerimage-create.sh / dockerimage-create.bat
 ```
+
+### Where to Place Components
+- **App-specific pages** (`home`, `pricerow`): `apps/priceprovider/src/app/pages/<entity-name>/`
+- **App-specific reusable components**: `apps/priceprovider/src/app/components/<entity-name>/` (currently not populated; create when adding app-only components)
+- **Shared UI components** (reusable across apps, e.g., `header`, `sidebar`, `localized-stringfield-edit`, `localized-stringfield-view`, `reference-edit`, `referencelist-edit`, `column-filter`, `enum-selector`, `info-section`, `language-switcher`): `apps-libs/core/src/lib/components/`
+- **Shared business-domain components** (e.g., `group-organization-create`; also re-exports core UI components): `apps-libs/corebusiness/src/lib/components/`
 
 ## Angular / TypeScript Best Practices
 
