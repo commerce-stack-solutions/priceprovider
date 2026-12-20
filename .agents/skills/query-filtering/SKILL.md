@@ -25,7 +25,7 @@ public interface YourEntityRepository extends JpaRepository<YourEntity, IdType>,
 **Note**: This change is non-breaking - existing repository methods continue to work.
 
 ## Step 2: Update Service Interface
-Add `query` parameter to the list/get method signature and declare `InvalidParameterException`.
+Add `query` parameter to the list/get method signature and declare `QueryParseException` and `InvalidParameterException`.
 
 ```java
 public interface YourService {
@@ -35,7 +35,7 @@ public interface YourService {
         List<String> sortBy,
         String sortDirection,
         String query  // Add this parameter
-    ) throws InvalidParameterException;  // Add checked exception
+    ) throws QueryParseException, InvalidParameterException;  // Add checked exceptions
 
     // Other methods...
 }
@@ -50,6 +50,7 @@ import io.commercestacksolutions.commons.query.QueryExpression;
 import io.commercestacksolutions.commons.query.QueryParser;
 import io.commercestacksolutions.commons.query.QueryFilterRuntimeException;
 import io.commercestacksolutions.commons.query.SpecificationBuilder;
+import io.commercestacksolutions.commons.query.exception.QueryParseException;
 import org.springframework.data.jpa.domain.Specification;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -78,7 +79,7 @@ public Page<YourEntity> getEntities(
         int pageSize,
         List<String> sortBy,
         String sortDirection,
-        String query) throws InvalidParameterException {
+        String query) throws QueryParseException, InvalidParameterException {
 
     // Build PageRequest with sorting
     PageRequest pageRequest;
@@ -96,19 +97,13 @@ public Page<YourEntity> getEntities(
 
     // Parse and apply query filter if provided
     if (query != null && !query.trim().isEmpty()) {
+        QueryExpression expression = queryParser.parse(query); // throws QueryParseException
+        Specification<YourEntity> spec = SpecificationBuilder.build(expression);
         try {
-            QueryExpression expression = queryParser.parse(query);
-            Specification<YourEntity> spec = SpecificationBuilder.build(expression);
-            try {
-                return repository.findAll(spec, pageRequest);
-            } catch (QueryFilterRuntimeException e) {
-                // Unwrap and rethrow the checked exception
-                throw e.getInvalidParameterException();
-            }
-        } catch (QueryParser.QueryParseException e) {
-            logger.error("Failed to parse query: " + query, e);
-            // Return empty page on parse error
-            return Page.empty(pageRequest);
+            return repository.findAll(spec, pageRequest);
+        } catch (QueryFilterRuntimeException e) {
+            // Unwrap and rethrow the checked exception
+            throw e.getInvalidParameterException();
         }
     }
 
@@ -128,7 +123,7 @@ public interface YourFacadeService {
         String sortDirection,
         Set<String> expand,
         String query  // Add this parameter
-    ) throws DataMappingException, InvalidParameterException;  // Add InvalidParameterException
+    ) throws DataMappingException, InvalidParameterException, QueryParseException;  // Add checked exceptions
 
     // Other methods...
 }
@@ -146,7 +141,7 @@ public YourListRestEntity getEntities(
         List<String> sortBy,
         String sortDirection,
         Set<String> expand,
-        String query) throws DataMappingException, InvalidParameterException {
+        String query) throws DataMappingException, InvalidParameterException, QueryParseException {
 
     // Pass query parameter to service
     Page<YourEntity> entitiesPage = yourEntityService.getEntities(
@@ -173,9 +168,10 @@ public YourListRestEntity getEntities(
 ## Step 6: Update Controller
 Expose the `q` query parameter in the REST endpoint.
 
-**Add import:**
+**Add imports:**
 ```java
 import io.commercestacksolutions.commons.exception.InvalidParameterException;
+import io.commercestacksolutions.commons.query.exception.QueryParseException;
 ```
 
 **Update the GET mapping:**
@@ -199,7 +195,7 @@ public YourListRestEntity getEntities(
         @RequestParam(value = "$expand", required = false) Set<String> expand,
         @Parameter(description = "Query filter")
         @RequestParam(value = "q", required = false) String q)
-        throws DataMappingException, InvalidParameterException {  // Add InvalidParameterException
+        throws DataMappingException, InvalidParameterException, QueryParseException {
 
     return yourFacadeService.getEntities(page, pageSize, sortBy, sortDirection, expand, q);
 }
@@ -234,9 +230,10 @@ The query filtering infrastructure automatically handles various field types:
 # Security & Error Handling
 
 **Exception Flow:**
-1. `InvalidParameterException` - Checked exception for invalid query fields
-2. `QueryFilterRuntimeException` - Runtime wrapper used in JPA Specification lambdas (unwrapped by service layer)
-3. `ExceptionHandlerAdvice` - Catches exceptions and returns HTTP 400 responses
+1. `QueryParseException` (`io.commercestacksolutions.commons.query.exception.QueryParseException`) - Checked exception for invalid query syntax, propagated to `ExceptionHandlerAdvice`
+2. `InvalidParameterException` - Checked exception for invalid query fields
+3. `QueryFilterRuntimeException` - Runtime wrapper used in JPA Specification lambdas (unwrapped by service layer)
+4. `ExceptionHandlerAdvice` - Catches exceptions and returns HTTP 400 responses
 
 **Built-in Security Measures:**
 - Input sanitization removes dangerous characters

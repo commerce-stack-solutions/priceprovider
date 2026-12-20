@@ -228,7 +228,7 @@ Routes are nested under the `:lang` prefix:
 
 ## 5. Navigation Links
 
-**`sidebar.component.html`:**
+**`apps-libs/core/src/lib/components/sidebar/sidebar.component.html` (menu items are normally registered via `MenuRegistryLoader`):**
 
 ```html
 @if (permissionService.hasReadPermission('Unit')) {
@@ -238,7 +238,7 @@ Routes are nested under the `:lang` prefix:
 }
 ```
 
-**`home.component.html`:**
+**`apps/priceprovider/src/app/pages/home/home.html`:**
 
 ```html
 @if (permissionService.hasReadPermission('Unit')) {

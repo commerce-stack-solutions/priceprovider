@@ -30,13 +30,14 @@ Permissions follow the pattern: `<scope>:<DataType>:<Action>`
 - `delete` - DELETE endpoints
 
 ## Roles
-Roles are collections of permissions defined in `AppRole.0010.json`:
+Roles are collections of permissions defined in `AppRole.0010.json` (plus public API roles in `AppRole.0020.public-api.json` and sample selector roles in `initialize/sample/AppRole.0020.selectors.json`):
 
+- **priceprovider.admin:Superuser** - All permissions including `AppPermission` management
 - **priceprovider.admin:Admin** - Full admin access to all data types
 - **priceprovider.admin:Contributor** - Read and write access to all data types
 - **priceprovider.admin:Reader** - Read-only access to all data types
 - **priceprovider.admin:ChannelContributor** - Full access to channels only
-- **priceprovider.public:PriceRowReader** - Public price API access (organization-scoped)
+- **priceprovider.public:AnonymousUser** / **PriceRowReader** / **PriceRowInspector** - Public price API access (organization-scoped)
 
 # Backend Implementation
 
@@ -48,18 +49,15 @@ Roles are collections of permissions defined in `AppRole.0010.json`:
 ```json
 [
   {
-    "id": "priceprovider.admin:YourEntity:read",
-    "name": "Read YourEntity",
+    "name": "priceprovider.admin:YourEntity:read",
     "description": "Permission to read YourEntity data"
   },
   {
-    "id": "priceprovider.admin:YourEntity:write",
-    "name": "Write YourEntity",
+    "name": "priceprovider.admin:YourEntity:write",
     "description": "Permission to create and update YourEntity data"
   },
   {
-    "id": "priceprovider.admin:YourEntity:delete",
-    "name": "Delete YourEntity",
+    "name": "priceprovider.admin:YourEntity:delete",
     "description": "Permission to delete YourEntity data"
   }
 ]
@@ -69,14 +67,12 @@ Roles are collections of permissions defined in `AppRole.0010.json`:
 ```json
 [
   {
-    "id": "priceprovider.admin:Admin",
-    "name": "Administrator",
+    "name": "priceprovider.admin:Admin",
     "description": "Full system administrator",
     "permissionRefs": [
       "priceprovider.admin:YourEntity:read",
       "priceprovider.admin:YourEntity:write",
-      "priceprovider.admin:YourEntity:delete",
-      "... other permissions ..."
+      "priceprovider.admin:YourEntity:delete"
     ]
   }
 ]
@@ -84,7 +80,7 @@ Roles are collections of permissions defined in `AppRole.0010.json`:
 
 ## Step 2: Protect Controller Endpoints
 
-Use `@PreAuthorize` annotations on controller methods:
+Use `@PreAuthorize` with `@permissionSecurityService.hasPermissionForAction(...)` on controller methods (`isAuthenticated()` for `$meta` endpoints):
 
 ```java
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -94,43 +90,49 @@ import org.springframework.security.access.prepost.PreAuthorize;
 public class YourEntityController {
 
     @GetMapping
-    @PreAuthorize("hasAuthority('priceprovider.admin:YourEntity:read')")
+    @PreAuthorize("@permissionSecurityService.hasPermissionForAction('YourEntity', 'read')")
     public YourListRestEntity getAll(...) {
         // Implementation
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('priceprovider.admin:YourEntity:read')")
+    @PreAuthorize("@permissionSecurityService.hasPermissionForAction('YourEntity', 'read')")
     public YourRestEntity getById(@PathVariable String id) {
         // Implementation
     }
 
+    @GetMapping("/$meta")
+    @PreAuthorize("isAuthenticated()")
+    public Map<String, Object> getMetadata() {
+        // Implementation
+    }
+
     @PostMapping("/create")
-    @PreAuthorize("hasAuthority('priceprovider.admin:YourEntity:write')")
+    @PreAuthorize("@permissionSecurityService.hasPermissionForAction('YourEntity', 'write')")
     public YourRestEntity create(@RequestBody @Valid YourRestEntity entity) {
         // Implementation
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('priceprovider.admin:YourEntity:write')")
+    @PreAuthorize("@permissionSecurityService.hasPermissionForAction('YourEntity', 'write')")
     public YourRestEntity update(@PathVariable String id, @RequestBody @Valid YourRestEntity entity) {
         // Implementation
     }
 
     @PatchMapping("/{id}")
-    @PreAuthorize("hasAuthority('priceprovider.admin:YourEntity:write')")
+    @PreAuthorize("@permissionSecurityService.hasPermissionForAction('YourEntity', 'write')")
     public YourRestEntity patch(@PathVariable String id, @RequestBody JsonPatch patch) {
         // Implementation
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('priceprovider.admin:YourEntity:delete')")
+    @PreAuthorize("@permissionSecurityService.hasPermissionForAction('YourEntity', 'delete')")
     public void delete(@PathVariable String id) {
         // Implementation
     }
 
     @PostMapping("/bulk-delete")
-    @PreAuthorize("hasAuthority('priceprovider.admin:YourEntity:delete')")
+    @PreAuthorize("@permissionSecurityService.hasPermissionForAction('YourEntity', 'delete')")
     public void bulkDelete(@RequestBody List<String> ids) {
         // Implementation
     }
@@ -169,18 +171,17 @@ This is handled automatically by `JwtClaimsExtractor` - no additional code neede
 
 ## Step 1: Setup OIDC Configuration
 
-**Location:** `apps/priceprovider/src/environments/environment.ts`
+**Location:** `apps/priceprovider/src/app/environments/environment.ts`
 
 ```typescript
 export const environment = {
-  production: false,
+  apiBaseUrl: 'http://localhost:8080/',
   oidc: {
-    issuerUri: 'http://localhost:8080/realms/priceprovider',
+    issuerUri: 'http://localhost:8081/realms/priceprovider',
     clientId: 'priceprovider-app',
-    scope: 'openid profile email offline_access',
-    requireHttps: false,
-  },
-  apiUrl: 'http://localhost:8080'
+    scope: 'openid profile email',
+    requireHttps: false
+  }
 };
 ```
 
@@ -189,8 +190,7 @@ export const environment = {
 **Inject PermissionService:**
 ```typescript
 import { Component, computed, inject } from '@angular/core';
-import { PermissionService } from '../service/permission.service';
-import { SessionService } from '../service/session.service';
+import { PermissionService, SessionService } from 'core';
 
 @Component({
   selector: 'app-your-component',
@@ -249,7 +249,7 @@ Permissions are automatically loaded by `PermissionService.loadPermissions()` af
 
 **Manual permission reload** (e.g., after loading new data):
 ```typescript
-import { PermissionService } from '../service/permission.service';
+import { PermissionService } from 'core';
 
 export class ServiceInitializationComponent {
   permissionService = inject(PermissionService);
@@ -264,7 +264,7 @@ export class ServiceInitializationComponent {
 
 ## Step 4: Add to Navigation Menu
 
-**sidebar.component.html:**
+**`apps-libs/core/src/lib/components/sidebar/sidebar.component.html` (menu items are normally registered via `MenuRegistryLoader`):**
 ```html
 @if (permissionService.hasReadPermission('YourEntity')) {
   <a [routerLink]="['/' + lang(), 'yourentities']" class="list-group-item list-group-item-action py-2 ripple" routerLinkActive="active">
@@ -273,7 +273,7 @@ export class ServiceInitializationComponent {
 }
 ```
 
-**home.component.html:**
+**`apps/priceprovider/src/app/pages/home/home.html`:**
 ```html
 @if (permissionService.hasReadPermission('YourEntity')) {
   <div class="col-md-4">

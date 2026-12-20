@@ -19,7 +19,7 @@ For detailed development guides, component documentation, and implementation exa
 ## Technology Stack
 
 - Angular CLI: 22.0.5
-- Node.js: 22.22.3+
+- Node.js: 22+ (Dockerfile uses `node:22-alpine`, CI workflows use Node 24)
 - TypeScript: 6.0.3
 - RxJS
 - Standalone Components + Signals API
@@ -33,11 +33,10 @@ apps/priceprovider/                   # Angular frontend
 ├── public/                            # static assets (images, ...)
 ├── src/
 │   ├── app/
-│   │   ├── components/<entity-name>/  # components folder with entity related modules (lazy-loaded components)
 │   │   ├── pages/<entity-name>/       # page components folder with page / entity related folders
-│   │   ├── service/<entity-name>/     # Shared components, directives, pipes
-│   │   ├── shared/                    # Shared components, directives, pipes, interceptors
-│   │   ├── model/                     # models, guards
+│   │   ├── service/<entity-name>/     # app-specific services
+│   │   ├── shared/                    # shared interceptors, helpers
+│   │   ├── model/                     # app-specific models, guards
 │   │   ├── environments/              # environment config
 │   │   │   └── environment.ts
 │   │   └── app.config.ts              # Application-wide configuration
@@ -175,7 +174,7 @@ Autocomplete-enabled input for editing reference fields (foreign keys, entity re
 **Quick Example:**
 ```html
 <app-reference-edit
-  [control]="form.get('unitRef')"
+  [inputFormControl]="form.get('unitRef')"
   [dataSource]="unitsDataSource"
   placeholder="e.g., kg"
   [isInvalid]="hasFieldError('unitRef')"
@@ -252,7 +251,7 @@ For each entity, implement these pages following existing examples (Currency, Un
    { path: 'entities/:id', component: EntityDetailComponent },
    { path: 'entities/:id/edit', component: EntityFormComponent }
    ```
-5. **Navigation** - Add links to `sidebar.component.html` and `home.html`
+5. **Navigation** - Register menu entries via `MenuRegistryLoader` (shared sidebar lives in `apps-libs/core/src/lib/components/sidebar/sidebar.component.html`) and add cards/links to `apps/priceprovider/src/app/pages/home/home.html`
 
 ## Error Handling
 

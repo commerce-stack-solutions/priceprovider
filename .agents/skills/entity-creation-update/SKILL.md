@@ -14,7 +14,7 @@ Before creating any entity, determine **where it belongs**:
 | Entity type | Module |
 |------------|--------|
 | Reusable core reference data (used by multiple services) | `services/platform/corebusinessentities` |
-| RABAC / security concept | `services/platform/coreserviceapp` or `services/platform/commons` |
+| RBAC / security concept | `services/platform/coreserviceapp` or `services/platform/commons` |
 | Shared utility or base abstraction | `services/platform/commons` |
 | Price-specific or application-specific entity | `services/applications/priceprovider` |
 
@@ -43,9 +43,9 @@ See [Development Guide](../../../services/doc/020-development/010-development-gu
   - e.g. public interface MyEntityService extends EntityService<MyEntity>
   - start with a minimal file first when creating new Entity Service
 - introduce validators for the Entity on Service Layer as typically required
-  - e.g. MyEntityMandatoryFieldsRule, MyEntitReferenceExistsRule, MyEntityAvoidCyclicDependencyRule, MyEntityLocalizedFieldRule
+  - e.g. MyEntityMandatoryFieldsRule, MyEntityReferenceExistsRule, MyEntityAvoidCyclicDependencyRule, MyEntityLocalizedFieldRule
 
-- generate new or update intialdata (only if explicitly required) and sampledata with Setup Dataloader (make sure its referenced in application.yaml or application-dev.yaml)
+- generate new or update initial data (only if explicitly required) and sample data with Setup Dataloader (make sure it's referenced in application.yaml or application-dev.yaml)
 - create or update unit tests and integration tests
 
 ## Relevant Resources during this phase
@@ -55,18 +55,18 @@ See [Development Guide](../../../services/doc/020-development/010-development-gu
 In the next step you plan implement changes to the REST API by using facade layer, RestEntity and Mappers to convert similar to the existing entities
 
 expected API calls for an entity :
-- GET /api/admin/(entity-name-plural)/ - get list of entities
-- GET /api/admin/(entity-name-plural)/{id} - get entity by id
-- DELETE /api/admin/(entity-name-plural)/{id} - delete Entity by id
-- PUT /api/admin/(entity-name-plural)/{id} - create or recreate entity (idempotent)
-- PATCH /api/admin/(entity-name-plural)/{id} - patch Entity by id (JSONPatch)
-- POST /api/admin/(entity-name-plural)/create - create Entity
-- POST /api/admin/(entity-name-plural)/bulk-delete - bulk delete the specified entities (max. 100)
-- POST /api/admin/(entity-name-plural)/bulk-create-or-update - bulk create or update the specified entities (max. 100), check if smart matching and update by id is required (no natural business key availble, only technical key)
+- GET /admin/api/(entity-name-plural) - get list of entities
+- GET /admin/api/(entity-name-plural)/{id} - get entity by id
+- DELETE /admin/api/(entity-name-plural)/{id} - delete Entity by id
+- PUT /admin/api/(entity-name-plural)/{id} - create or recreate entity (idempotent)
+- PATCH /admin/api/(entity-name-plural)/{id} - patch Entity by id (JSONPatch)
+- POST /admin/api/(entity-name-plural)/create - create Entity
+- POST /admin/api/(entity-name-plural)/bulk-delete - bulk delete the specified entities (max. 100)
+- POST /admin/api/(entity-name-plural)/bulk-create-or-update - bulk create or update the specified entities (max. 100), check if smart matching and update by id is required (no natural business key available, only technical key)
 
 - implement / use ValidationRule for PatchValidator (patch handling) - e.g. for id ImmutableFieldsRule, LocalizedFieldValidationRule, MandatoryFieldsRule
 - implement required service methods, required repository methods and JPQ queries
-  - use checked exceptions and pass them trough to web / controller level and handle in ExceptionHandlerAdvice where ever possible
+  - use checked exceptions and pass them through to web / controller level and handle in ExceptionHandlerAdvice wherever possible
 - implement $expand feature for GET calls ($meta, $include, $info, $messages)
 
 - create or update web integration tests (controller based tests) (Happy Path and Angry Path Requests)
@@ -77,7 +77,7 @@ expected API calls for an entity :
 
 # Phase 4 - Extend REST API with Query Capabilities
 make sure the query capabilities work for a new entity too 
-- GET /api/admin/(entity-name-plural)/ - get list of entities
+- GET /admin/api/(entity-name-plural) - get list of entities
 
 - create or update web integration tests (controller based tests) (Happy Path and Angry Path Requests)
 - update the postmancollection accordingly (Happy Path and Angry Path Requests) - and please note if you test them run the spring application with the dev profile (this ensures the sample and test data is loaded accordingly)
@@ -85,8 +85,8 @@ make sure the query capabilities work for a new entity too
 ## Relevant Resources during this phase
 - see [020-query-filtering-implementation.md](../../../services/doc/030-features/020-query-filtering-implementation.md)
 
-# Phase 5 - Frontend / App for new Types Group and Organization
-introduce updates of the frontend app to support new Types or new field
+# Phase 5 - Frontend / App Updates
+introduce updates of the frontend app to support new entities or fields
 
 pages that are required
 - list view with:

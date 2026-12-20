@@ -14,7 +14,6 @@ Shared rules for all backend modules under `services/` (both `services/platform/
 ## Technology Stack
 
 - Java 25, Spring Boot 4.x, Gradle 9.x
-- MapStruct for DTO mapping
 - Spring Web, Spring Data JPA, PostgreSQL (or configurable DB)
 - SpringDoc OpenAPI 2.8.x (OpenAPI 3.0)
 
@@ -62,8 +61,8 @@ Flow: `Client -> Controller -> Facade -> Service -> Repository` (`Facade` conver
 ## REST API Summary
 
 - Full specification (response formats, `$expand`, sortable fields, payloads, status codes): [REST API Conventions](doc/020-development/017-rest-api-conventions.md).
-- Updates use `PATCH /api/{plural}/{id}` (RFC 6902 JSON Patch, `application/json-patch+json`); known-ID creation/replacement uses `PUT /api/{plural}/{id}`; server-generated ID creation uses `POST /api/{plural}/create`.
-- Bulk endpoints: `POST /api/{plural}/bulk-create-or-update` (max 100 items) and `POST /api/{plural}/bulk-delete`.
+- Updates use `PATCH /admin/api/{plural}/{id}` (RFC 6902 JSON Patch, `application/json-patch+json`); known-ID creation/replacement uses `PUT /admin/api/{plural}/{id}`; server-generated ID creation uses `POST /admin/api/{plural}/create`.
+- Bulk endpoints: `POST /admin/api/{plural}/bulk-create-or-update` (max 100 items; exception: `TaxClassController` currently uses `/create-or-update-all`) and `POST /admin/api/{plural}/bulk-delete`.
 - When REST endpoints or schemas change, update OpenAPI annotations and the Postman collection.
 
 ## Documentation

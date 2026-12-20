@@ -16,7 +16,7 @@ location of files with strings to translate:
 - for frontend app check: apps/priceprovider/src/assets/i18n/**
 - for backend service check:
     - services/applications/priceprovider/src/main/resources/initialize/** (initial demo or essential data)
-    - MessageKeys.java‎ files - they contain the translation keys string published by the backend service, these keys should be reflected in the translation files of the frontend app
+    - MessageKeys.java files - they contain the translation keys string published by the backend service, these keys should be reflected in the translation files of the frontend app
 
 Please always check and update the files in these folders. Do not touch other files.
 
@@ -24,7 +24,7 @@ Please always check and update the files in these folders. Do not touch other fi
 - This technical guide [030-i18n-guide.md](../../../apps/priceprovider/doc/020-development/030-i18n-guide.md) helps to setup new translation keys and files, and contains best practices for translation work.
 
 # Translation Tasks
-For the translation work, please follow the tasks below. Each task focuses on a specific set of languages. Ensure that you work on all languges.
+For the translation work, please follow the tasks below. Each task focuses on a specific set of languages. Ensure that you work on all languages.
 
 ## translation task 1
 compare with the english (en) translation keys and add professional translations for new keys in the language - for the following languages:

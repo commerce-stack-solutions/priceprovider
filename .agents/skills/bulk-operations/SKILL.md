@@ -88,90 +88,15 @@ public YourListRestEntity bulkCreateOrUpdate(List<YourRestEntity> restEntities)
 
 ## 2. Smart Matching (PriceRow Only)
 
-For PriceRow, which has complex business semantics and no natural key, implement smart field matching:
+For PriceRow, which has complex business semantics and no natural key, smart matching is implemented via the pluggable `SmartMatchingStrategy` interface (`services/applications/priceprovider/src/main/java/io/commercestacksolutions/priceproviderservice/service/pricerow/smartmatching/`):
 
-**Service layer - Smart matching logic:**
-```java
-@Override
-public PriceRowEntity findMatchingPriceRow(PriceRowEntity criteria) {
-    // Search for existing price row matching ALL identifying fields
-    List<PriceRowEntity> matches = repository.findAll((root, query, cb) -> {
-        List<Predicate> predicates = new ArrayList<>();
+- **`SmartMatchingStrategy`**: strategy interface with `Optional<PriceRowEntity> findMatch(PriceRowMatchingContext context)`. Declare a `@Primary` bean to override the default strategy.
+- **`DefaultSmartMatchingStrategy`**: matches price rows by `pricedResourceId`, `minQuantity`, `unitRef`, `currencyRef`, `taxClassRef`, `taxIncluded`, `priceType`, `validFrom`, `validTo`, and exact-set `groupRefs` (dynamic JPA `Specification` with JOINs on natural keys, followed by exact-set group filtering in Java).
+- **`PriceRowServiceImpl`**: delegates `findMatch(context)` to the injected `SmartMatchingStrategy`.
+- **`PriceRowFacadeImpl`**: exposes `createOrUpdateAllPriceRows(List<PriceRowRestEntity>)` (validates empty list and max 100 items, performs ID-based lookup or smart matching, and returns partial results in `PriceRowListRestEntity`).
+- **`PriceRowController`**: `POST /admin/api/pricerows/bulk-create-or-update` returns `ResponseEntity.status(HttpStatus.MULTI_STATUS).body(result)` (**HTTP 207 Multi-Status**).
 
-        // Match all identifying fields
-        predicates.add(cb.equal(root.get("pricedResourceId"), criteria.getPricedResourceId()));
-        predicates.add(cb.equal(root.get("minQuantity"), criteria.getMinQuantity()));
-        predicates.add(cb.equal(root.get("unitRef"), criteria.getUnitRef()));
-        predicates.add(cb.equal(root.get("currencyRef"), criteria.getCurrencyRef()));
-        predicates.add(cb.equal(root.get("taxClassRef"), criteria.getTaxClassRef()));
-        predicates.add(cb.equal(root.get("taxIncluded"), criteria.getTaxIncluded()));
-        predicates.add(cb.equal(root.get("priceType"), criteria.getPriceType()));
-
-        // Handle nullable date fields
-        if (criteria.getValidFrom() != null) {
-            predicates.add(cb.equal(root.get("validFrom"), criteria.getValidFrom()));
-        } else {
-            predicates.add(cb.isNull(root.get("validFrom")));
-        }
-
-        if (criteria.getValidTo() != null) {
-            predicates.add(cb.equal(root.get("validTo"), criteria.getValidTo()));
-        } else {
-            predicates.add(cb.isNull(root.get("validTo")));
-        }
-
-        // Match group references (collection comparison)
-        // Implementation depends on how you want to match collections
-
-        return cb.and(predicates.toArray(new Predicate[0]));
-    });
-
-    return matches.isEmpty() ? null : matches.get(0);
-}
-```
-
-**Facade implementation:**
-```java
-@Override
-@Transactional
-public PriceRowListRestEntity bulkCreateOrUpdate(List<PriceRowRestEntity> restEntities)
-        throws DataMappingException, EntityValidationException {
-
-    List<PriceRowEntity> processedEntities = new ArrayList<>();
-
-    for (PriceRowRestEntity restEntity : restEntities) {
-        PriceRowEntity entity;
-
-        if (restEntity.getId() != null) {
-            // ID-based update
-            entity = priceRowService.findById(restEntity.getId())
-                .orElseThrow(() -> new NotFoundException("PriceRow", restEntity.getId()));
-            priceRowMapper.updateEntity(entity, restEntity);
-        } else {
-            // Smart matching
-            PriceRowEntity criteria = priceRowMapper.toEntity(restEntity);
-            PriceRowEntity existing = priceRowService.findMatchingPriceRow(criteria);
-
-            if (existing != null) {
-                // Update only the price value (other fields define the match)
-                entity = existing;
-                entity.setPriceValue(restEntity.getPriceValue());
-            } else {
-                // Create new entity
-                entity = criteria;
-            }
-        }
-
-        PriceRowEntity saved = priceRowService.save(entity);
-        processedEntities.add(saved);
-    }
-
-    // Map to RestEntities and return
-    RestResponseMappingContext context = new RestResponseMappingContext();
-    Collection<PriceRowRestEntity> resultEntities = priceRowMapper.convertAll(processedEntities, context);
-    return new PriceRowListRestEntity(null, null, resultEntities);
-}
-```
+*(Note: `TaxClassController` currently exposes `POST /admin/api/taxclasses/create-or-update-all` instead of `/bulk-create-or-update`, also returning HTTP 207 Multi-Status.)*
 
 # Error Handling with Partial Results
 
@@ -229,7 +154,7 @@ POST /admin/api/{entity-name-plural}/bulk-create-or-update
 - Each entity may or may not include `id` field
 
 **Response:**
-- HTTP 200 OK (even with partial failures)
+- HTTP `207 Multi-Status` (supports partial success/failures across items)
 - Body: List of processed entities with success/error indicators
 - Check `$messages` property for errors on individual entities
 

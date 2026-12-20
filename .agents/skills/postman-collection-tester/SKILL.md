@@ -51,17 +51,20 @@ newman run postman/pps-postmancollection.json \
 ```
 
 Available folders:
+- `Authentication`
 - `Health`
 - `Units (Admin API)`
 - `Languages (Admin API)`
 - `Currencies (Admin API)`
 - `Price Rows (Admin API)`
-- `Public Price API` ← includes `Rental (Example)` sub-folder
+- `Public Price API` ← includes `Torque Product Tests (Group Filtering)` and `Rental (Example)` sub-folders
 - `Tax Classes (Admin API)`
 - `Groups (Admin API)`
 - `Organizations (Admin API)`
 - `Countries (Admin API)`
 - `Channels (Admin API)`
+- `App Permissions (Admin API)`
+- `App Roles (Admin API)`
 
 ## With Timeouts (for slow environments)
 
@@ -98,7 +101,7 @@ services/applications/priceprovider/src/main/resources/initialize/sample/      �
 Data files follow the naming convention `{EntityTypeName}.{4-digit-number}.{optional-descriptor}.json`, for example:
 - `Language.0010.json`, `Currency.0010.json`, `Country.0010.json` (essential)
 - `Channel.0010.json`, `Group.0010.json`, `Organization.0010.json` (sample)
-- `PriceRow.0010.DEMO-PRODUCT-001.CHF.SALES_PRICE.json` … `PriceRow.0170.USD.json` (sample)
+- `PriceRow.0010.DEMO-PRODUCT-001.CHF.SALES_PRICE.json` … `PriceRow.0200.TOOL-TORQUE-50NM.USD.SALES_PRICE.json`, `PriceRow.Rental.json` (sample)
 
 ## Adapting Sample Data to Match Collection Expectations
 When adding new features (e.g., channel-country pricing), update the sample data files to include the required references. For example:
