@@ -8,13 +8,11 @@ version = '1.0.0'
 
 repositories {
     mavenCentral()
-    maven { url 'https://repo.spring.io/snapshot' }
-    maven { url 'https://repo.spring.io/milestone' }
 }
 
 dependencyManagement {
     imports {
-        mavenBom 'org.springframework.boot:spring-boot-dependencies:4.1.0'
+        mavenBom 'org.springframework.boot:spring-boot-dependencies:4.2.1'
     }
 }
 
@@ -24,9 +22,9 @@ dependencies {
     api 'org.springframework.boot:spring-boot-starter-security'
 
     implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
-    implementation 'com.flipkart.zjsonpatch:zjsonpatch:0.4.16'
-    implementation 'jakarta.persistence:jakarta.persistence-api:3.1.0'
-    implementation 'jakarta.validation:jakarta.validation-api:3.0.2'
+    implementation 'io.github.vishwakarma:zjsonpatch:0.6.4'
+    implementation 'jakarta.persistence:jakarta.persistence-api:3.2.0'
+    implementation 'jakarta.validation:jakarta.validation-api:3.1.1'
 
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

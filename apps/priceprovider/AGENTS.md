@@ -18,9 +18,9 @@ For detailed development guides, component documentation, and implementation exa
 
 ## Technology Stack
 
-- Angular CLI: 22.0.5
-- Node.js: 22+ (Dockerfile uses `node:22-alpine`, CI workflows use Node 24)
-- TypeScript: 6.0.3
+- Angular: 22.3.4, Angular CLI: 22.3.2
+- Node.js: 26 LTS (pinned in `.nvmrc`/`engines`; Dockerfile uses `node:26-alpine`, CI workflows use Node 26)
+- TypeScript: 6.0.3 (Angular 22 requires `>=6.0 <6.1`, so TypeScript 7 cannot be used yet)
 - RxJS
 - Standalone Components + Signals API
 - Bootstrap (incl. Bootstrap Icons)

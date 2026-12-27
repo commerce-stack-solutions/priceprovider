@@ -7,7 +7,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.fasterxml.jackson.core:jackson-databind:2.18.3'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.23.1'
 }
 
 gradlePlugin {
@@ -16,5 +16,11 @@ gradlePlugin {
             id = 'io.commercestacksolutions.cdf-codegen'
             implementationClass = 'io.commercestacksolutions.codegen.CdfCodeGenerationPlugin'
         }
+    }
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
     }
 }
