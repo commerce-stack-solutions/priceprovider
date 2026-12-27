@@ -75,3 +75,4 @@ Flow: `Client -> Controller -> Facade -> Service -> Repository` (`Facade` conver
 - [Controller Layer (Exceptions, OpenAPI, PATCH)](doc/020-development/014-development-guide-controller-layer.md)
 - [CDF Code Generation Guide](doc/020-development/016-cdf-code-generation-guide.md)
 - [REST API Conventions](doc/020-development/017-rest-api-conventions.md)
+- [SBOM / CVE Quality Gate](doc/020-development/022-sbom-cve-quality-gate.md)
