@@ -7,6 +7,7 @@ class AuthServiceImpl implements AuthService {
   bool _isLoggedIn = false;
   String? _userName;
   String? _organization;
+  String? _lastError;
 
   @override
   bool get isLoggedIn => _isLoggedIn;
@@ -14,12 +15,14 @@ class AuthServiceImpl implements AuthService {
   String? get userName => _userName;
   @override
   String? get organization => _organization;
+  @override
+  String? get lastError => _lastError;
 
   @override
   Future<void> init() async {
-    final issuer = await Issuer.discover(Uri.parse('http://localhost:8081/realms/priceprovider'));
-    final client = Client(issuer, 'instorekiosk');
-    _authenticator = Authenticator(client, scopes: ['openid', 'profile', 'email']);
+    final issuer = await Issuer.discover(Uri.parse(AuthConfig.issuerUrl));
+    final client = Client(issuer, AuthConfig.clientId);
+    _authenticator = Authenticator(client, scopes: AuthConfig.scopes);
 
     _credential = await _authenticator!.credential;
     if (_credential != null) {
@@ -44,7 +47,16 @@ class AuthServiceImpl implements AuthService {
 
   @override
   Future<void> login() async {
-    _authenticator?.authorize();
+    _lastError = null;
+    try {
+      // The browser flow redirects back to the current page origin, so the
+      // realm must allow both http://localhost:3002 and
+      // http://127.0.0.1:3002 (see idp/keycloak/realm-export.json).
+      _authenticator?.authorize();
+    } catch (e) {
+      _lastError = 'Login failed: $e';
+      rethrow;
+    }
   }
 
   @override

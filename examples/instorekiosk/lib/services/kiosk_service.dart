@@ -93,9 +93,21 @@ class KioskService extends ChangeNotifier {
   }
 
   Future<void> login() async {
-    await _authService.login();
+    try {
+      await _authService.login();
+      _error = _authService.lastError;
+    } catch (e) {
+      // Surface login failures (e.g. Keycloak redirect_uri errors) in the
+      // UI instead of failing silently.
+      _error = _authService.lastError ?? 'Login failed: $e';
+    }
     notifyListeners();
+    final loginError = _error;
     await updatePrice();
+    if (loginError != null && !isLoggedIn) {
+      _error = loginError;
+      notifyListeners();
+    }
   }
 
   Future<void> logout() async {
