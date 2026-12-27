@@ -18,7 +18,8 @@
     "test:e2e:debug": "playwright test -c tests/e2e/playwright.config.ts --debug",
     "test:e2e:report": "playwright show-report",
     "lint": "ng lint",
-    "e2e": "ng e2e"
+    "e2e": "ng e2e",
+    "sbom": "npm sbom --sbom-format=cyclonedx --omit=dev > sbom-frontend.cdx.json"
   },
   "prettier": {
     "printWidth": 100,
