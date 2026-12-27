@@ -1,0 +1,150 @@
+name: SBOM / CVE Quality Gate
+
+# Generates a CycloneDX SBOM for the backend (Gradle runtimeClasspath) and the
+# frontend (npm, production dependencies only) and scans both SBOMs for known
+# CVEs with Grype (anchore/scan-action).
+#
+# Quality gate: CVSS < 7.0. The scan fails the job on any finding with
+# severity "high" or "critical" (CVSS >= 7.0), including findings without an
+# available fix (only-fixed stays false). See
+# services/doc/020-development/022-sbom-cve-quality-gate.md.
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - main
+  push:
+    branches:
+      - develop
+      - main
+  schedule:
+    # Weekly (Monday 05:17 UTC): new CVEs appear without any code change.
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sbom-cve-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  sbom-backend:
+    name: SBOM + CVE gate (backend)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/applications/priceprovider
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+
+      - name: Generate backend SBOM (CycloneDX, runtimeClasspath)
+        run: |
+          chmod +x ./gradlew
+          ./gradlew cyclonedxBom
+
+      - name: 'Scan backend SBOM for CVEs (gate: CVSS < 7.0)'
+        id: scan
+        uses: anchore/scan-action@v7.4.2
+        with:
+          sbom: services/applications/priceprovider/build/reports/cyclonedx/bom.json
+          grype-version: v0.121.3
+          fail-build: true
+          severity-cutoff: high
+          only-fixed: false
+
+      - name: Summarize backend gate result
+        if: always()
+        run: |
+          {
+            echo '## SBOM / CVE quality gate (backend)'
+            echo
+            echo '| Item | Value |'
+            echo '| --- | --- |'
+            echo '| SBOM | `build/reports/cyclonedx/bom.json` (CycloneDX, Gradle `runtimeClasspath`) |'
+            echo '| Gate | CVSS < 7.0 (fails on severity high/critical, incl. unfixed findings) |'
+            echo "| Scan outcome | ${{ steps.scan.outcome }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload backend SBOM and scan report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-backend
+          path: |
+            services/applications/priceprovider/build/reports/cyclonedx/bom.json
+            ${{ steps.scan.outputs.sarif }}
+          if-no-files-found: warn
+          retention-days: 90
+
+  sbom-frontend:
+    name: SBOM + CVE gate (frontend)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/priceprovider
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/priceprovider/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate frontend SBOM (CycloneDX, production deps only)
+        run: npm run sbom
+
+      - name: 'Scan frontend SBOM for CVEs (gate: CVSS < 7.0)'
+        id: scan
+        uses: anchore/scan-action@v7.4.2
+        with:
+          sbom: apps/priceprovider/sbom-frontend.cdx.json
+          grype-version: v0.121.3
+          fail-build: true
+          severity-cutoff: high
+          only-fixed: false
+
+      - name: Summarize frontend gate result
+        if: always()
+        run: |
+          {
+            echo '## SBOM / CVE quality gate (frontend)'
+            echo
+            echo '| Item | Value |'
+            echo '| --- | --- |'
+            echo '| SBOM | `sbom-frontend.cdx.json` (CycloneDX, npm `--omit=dev`) |'
+            echo '| Gate | CVSS < 7.0 (fails on severity high/critical, incl. unfixed findings) |'
+            echo "| Scan outcome | ${{ steps.scan.outcome }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload frontend SBOM and scan report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-frontend
+          path: |
+            apps/priceprovider/sbom-frontend.cdx.json
+            ${{ steps.scan.outputs.sarif }}
+          if-no-files-found: warn
+          retention-days: 90
