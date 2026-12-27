@@ -1,6 +1,6 @@
 # Stage 1: Build stage
 # Use a Node.js image to build the Angular application
-FROM node:22-alpine AS builder
+FROM node:26-alpine AS builder
 
 # Set the working directory in the container
 WORKDIR /workspace/apps/priceprovider
