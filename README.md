@@ -123,3 +123,8 @@ To stop the stack run `docker compose down`.
 - [Shop Frontend (HTML/JS)](examples/shopfrontend/README.md) – A minimal shop demo using standard web technologies.
 - [Rental Frontend (HTML/JS)](examples/rentalfrontend/README.md) – A demo for rental-specific pricing.
 - [In-Store Kiosk (Flutter, experimental)](examples/instorekiosk/README.md) – A cross-platform kiosk application built with Flutter. (Linux, Windows, Mac?)
+
+## CI / Quality Gates
+
+- **PR Tests** (`.github/workflows/pr-tests.yml`): backend and frontend tests on pull requests against `develop`.
+- **SBOM / CVE Quality Gate** (`.github/workflows/sbom-cve.yml`): generates CycloneDX SBOMs for backend (Gradle `runtimeClasspath`) and frontend (npm production dependencies) and scans them for known CVEs with Grype. The gate requires **CVSS < 7.0** and fails on any high/critical finding. Details: [SBOM / CVE Quality Gate](services/doc/020-development/022-sbom-cve-quality-gate.md).
