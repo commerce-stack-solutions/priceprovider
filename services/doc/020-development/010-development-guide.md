@@ -4,13 +4,13 @@ This guide provides an overview of the development patterns, conventions, and to
 
 ## Technology Stack
 
-- Java 25
-- Spring Boot 4.x
-- Gradle 9.x
+- Java 25 (LTS; install a JDK 25 locally, or let the Gradle toolchain/Foojay resolver provision it)
+- Spring Boot 4.2.1
+- Gradle 9.9.4 via the checked-in wrapper (`./gradlew`) — no local Gradle installation needed
 - Spring Web, Spring Data JPA
 - H2 (development/test), PostgreSQL (production)
 - RESTful API design
-- SpringDoc OpenAPI 2.8.x (OpenAPI 3.0 spec, Swagger UI available at `/swagger-ui.html`)
+- SpringDoc OpenAPI 3.3.1 (OpenAPI 3.1 spec, Swagger UI available at `/swagger-ui.html`)
 
 ## Module Concept
 
