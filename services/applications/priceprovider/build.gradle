@@ -109,3 +109,8 @@ allprojects {
         failOnUnresolvedDependencies = true
     }
 }
+
+tasks.named('cyclonedxBom') {
+    // Pin the aggregate SBOM location explicitly; the CI gate scans this file.
+    jsonOutput = layout.buildDirectory.file('reports/cyclonedx/bom.json')
+}

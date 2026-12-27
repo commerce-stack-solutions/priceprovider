@@ -56,12 +56,13 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew cyclonedxBom
+          test -f build/reports/cyclonedx/bom.json
 
       - name: 'Scan backend SBOM for CVEs (gate: CVSS < 7.0)'
         id: scan
         uses: anchore/scan-action@v7.4.2
         with:
-          sbom: services/applications/priceprovider/build/reports/cyclonedx/bom.json
+          sbom: ${{ github.workspace }}/services/applications/priceprovider/build/reports/cyclonedx/bom.json
           grype-version: v0.121.3
           fail-build: true
           severity-cutoff: high
@@ -119,7 +120,7 @@ jobs:
         id: scan
         uses: anchore/scan-action@v7.4.2
         with:
-          sbom: apps/priceprovider/sbom-frontend.cdx.json
+          sbom: ${{ github.workspace }}/apps/priceprovider/sbom-frontend.cdx.json
           grype-version: v0.121.3
           fail-build: true
           severity-cutoff: high
