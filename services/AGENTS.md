@@ -13,9 +13,9 @@ Shared rules for all backend modules under `services/` (both `services/platform/
 
 ## Technology Stack
 
-- Java 25, Spring Boot 4.x, Gradle 9.x
+- Java 25 (LTS), Spring Boot 4.2.1, Gradle 9.9.4 (wrapper)
 - Spring Web, Spring Data JPA, PostgreSQL (or configurable DB)
-- SpringDoc OpenAPI 2.8.x (OpenAPI 3.0)
+- SpringDoc OpenAPI 3.3.1 (OpenAPI 3.1; springdoc 3.x is the line for Spring Boot 4)
 
 ## Module Layout
 
