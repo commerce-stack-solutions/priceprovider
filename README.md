@@ -62,7 +62,7 @@ npm run build
 This repository is organized into a clean, decoupled architecture separating the frontend client application from backend service and reusable platform modules:
 
 ### 1. Frontend Client Application
-- **`apps/priceprovider/`** (Price Manager App): A standalone, modern web application built with Angular 22, TypeScript 6, and Bootstrap/Tailwind CSS. Consumes the backend API to provide a comprehensive management interface for pricing operations. Contains an end-to-end test suite implemented with Playwright following the Page Object Model (POM) pattern.
+- **`apps/priceprovider/`** (Price Manager App): A standalone, modern web application built with Angular 22.3, TypeScript 6.0, Node.js 26 LTS, and Bootstrap/Tailwind CSS. Consumes the backend API to provide a comprehensive management interface for pricing operations. Contains an end-to-end test suite implemented with Playwright following the Page Object Model (POM) pattern.
 - **`apps-libs/`**: Shared Angular libraries extracted from the app workspace for reuse in other applications.
 
 ### 2. Backend Modules & Service Applications (`services/`)
@@ -78,6 +78,11 @@ Structured as a multi-module platform-to-application design to promote code reus
   - **`applications/priceprovider/`**: A fully functional, standalone Spring Boot backend service. It implements specific pricing domain models (like `PriceRowEntity`), handles bulk create/update operations, secures endpoints, and exposes administrative and public pricing APIs. Dependending on `platform/` modules, it compiles and runs as an independent microservice.
 
 For development guidelines, architectural conventions, and project-specific information, please refer to the `AGENTS.md` file in the root directory and in each subproject directory.
+
+## Local toolchain prerequisites
+
+- Backend: JDK 25 (LTS). Gradle 9.9.4 is provided by the checked-in wrapper (`./gradlew` in each service module); no local Gradle installation is required.
+- Frontend: Node.js 26 LTS (see `apps/priceprovider/.nvmrc`, e.g. `nvm use`) with the bundled npm. TypeScript stays on 6.0.3 because Angular 22 requires `>=6.0 <6.1`.
 
 ## Quick Start (Build & Run Dev Environment)
 
