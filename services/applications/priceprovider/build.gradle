@@ -1,8 +1,11 @@
+import org.cyclonedx.gradle.CyclonedxDirectTask
+
 plugins {
     id 'org.springframework.boot' version '4.1.0'
     id 'io.spring.dependency-management' version '1.1.7'
     id 'java'
     id 'io.commercestacksolutions.cdf-codegen'
+    id 'org.cyclonedx.bom' version '3.6.1'
 }
 
 group = 'io.commercestacksolutions.priceproviderservice'
@@ -91,5 +94,18 @@ project(':corebusinessentities') {
             }
         }
         compileJava.dependsOn(rootProject.tasks.named('generateClassesFromCDF'))
+    }
+}
+
+// SBOM / CVE quality gate (see services/doc/020-development/022-sbom-cve-quality-gate.md):
+// Only the resolved runtimeClasspath (incl. transitive dependencies and the
+// platform subprojects) goes into the SBOM; test dependencies are excluded.
+// The aggregate SBOM is written to build/reports/cyclonedx/bom.json and is
+// scanned for CVEs in .github/workflows/sbom-cve.yml (gate: CVSS < 7.0).
+
+allprojects {
+    tasks.named('cyclonedxDirectBom', CyclonedxDirectTask) {
+        includeConfigs = ['runtimeClasspath']
+        failOnUnresolvedDependencies = true
     }
 }
