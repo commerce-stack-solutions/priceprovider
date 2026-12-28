@@ -151,7 +151,9 @@ setup-helm.bat
 Or manually via Helm:
 ```bash
 helm dependency update environments/local-dev
-helm upgrade --install local-dev environments/local-dev --namespace price-provider --create-namespace
+helm upgrade --install local-dev environments/local-dev \
+  --namespace price-provider --create-namespace \
+  --set gateway.className=<your-gateway-class>
 ```
 
 ---
@@ -182,4 +184,4 @@ kubectl apply -f argocd/app-of-apps.yaml
 kubectl apply -f argocd/local-dev-infrastructure.yaml
 ```
 
-3. Argo CD will continuously sync state with repository: `https://github.com/commerce-stack-solutions/priceprovider.git` on branch `master`.
+3. Argo CD will continuously sync state with repository: `https://github.com/commerce-stack-solutions/priceprovider.git` on branch `develop`.

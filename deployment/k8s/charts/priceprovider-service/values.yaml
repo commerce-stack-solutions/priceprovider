@@ -52,7 +52,7 @@ env:
   dbDriver: "org.postgresql.Driver"
   jpaDbPlatform: "org.hibernate.dialect.PostgreSQLDialect"
   oidcIssuerUri: "http://keycloak.priceprovider.local/realms/priceprovider"
-  jwkSetUri: "http://keycloak.priceprovider.local/realms/priceprovider/protocol/openid-connect/certs"
+  jwkSetUri: "http://keycloak/realms/priceprovider/protocol/openid-connect/certs"
   oidcClientId: "priceprovider-service"
   corsAllowedOrigins: "http://localhost,http://localhost:4200,http://app.priceprovider.local"
   initializeEssentialData: "true"

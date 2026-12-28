@@ -1,6 +1,7 @@
 gateway:
   enabled: true
   name: "local-dev-gateway"
+  # Replace with a GatewayClass installed in your cluster (e.g. nginx, envoy, traefik, cilium)
   className: "replace-me"
   listeners:
     - name: "http"
@@ -64,7 +65,7 @@ priceprovider-service:
     dbDriver: "org.postgresql.Driver"
     jpaDbPlatform: "org.hibernate.dialect.PostgreSQLDialect"
     oidcIssuerUri: "http://keycloak.priceprovider.local/realms/priceprovider"
-    jwkSetUri: "http://keycloak.priceprovider.local/realms/priceprovider/protocol/openid-connect/certs"
+    jwkSetUri: "http://keycloak/realms/priceprovider/protocol/openid-connect/certs"
     oidcClientId: "priceprovider-service"
     corsAllowedOrigins: "http://localhost,http://localhost:4200,http://app.priceprovider.local"
     initializeEssentialData: "true"
