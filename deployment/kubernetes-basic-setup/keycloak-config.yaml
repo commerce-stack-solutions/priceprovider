@@ -73,6 +73,43 @@ data:
           ]
         },
         {
+          "clientId": "productdatamanager-app",
+          "name": "Product Data Manager App",
+          "description": "Product Data Manager frontend admin application (own client in the shared priceprovider realm, Job #11)",
+          "enabled": true,
+          "publicClient": true,
+          "standardFlowEnabled": true,
+          "implicitFlowEnabled": false,
+          "directAccessGrantsEnabled": true,
+          "serviceAccountsEnabled": false,
+          "protocol": "openid-connect",
+          "redirectUris": [
+            "http://localhost/*",
+            "http://localhost:4200/*",
+            "http://localhost:80/*"
+          ],
+          "webOrigins": [
+            "http://localhost",
+            "http://localhost:4200",
+            "http://localhost:80"
+          ],
+          "protocolMappers": [
+            {
+              "name": "groups",
+              "protocol": "openid-connect",
+              "protocolMapper": "oidc-group-membership-mapper",
+              "consentRequired": false,
+              "config": {
+                "full.path": "true",
+                "id.token.claim": "true",
+                "access.token.claim": "true",
+                "claim.name": "groups",
+                "userinfo.token.claim": "true"
+              }
+            }
+          ]
+        },
+        {
           "clientId": "shopfrontend",
           "name": "Shop Frontend Demo",
           "description": "Example shop frontend (public price API consumer)",

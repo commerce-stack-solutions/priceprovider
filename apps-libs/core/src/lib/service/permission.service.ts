@@ -5,13 +5,18 @@ import { catchError, map } from 'rxjs/operators';
 import { AuthService } from './auth.service';
 import { AppRolesService } from './approle/app-role.service';
 import { PermissionSelectorEvaluator } from './permission-selector-evaluator';
+import { CORE_APP_CONFIG } from '../config/core-app-config';
 
 /**
  * PermissionService maps the current user's roles (extracted from the JWT) to
  * their permissions by loading each role's permissionRefs from the backend.
  *
- * Permissions follow the pattern: priceprovider.admin:<DataType>:<read|write|delete>
- * e.g. priceprovider.admin:Channel:read
+ * Permissions follow the pattern
+ * <permissionPrefix>:<DataType>:<read|write|delete>, e.g.
+ * priceprovider.admin:Channel:read or
+ * productdataprovider.admin:Product:read. The prefix comes from the
+ * app's CORE_APP_CONFIG (provideCoreAppConfig), so each app checks
+ * exactly its own permission namespace.
  */
 @Injectable({
   providedIn: 'root'
@@ -21,6 +26,7 @@ export class PermissionService {
   private appRolesService = inject(AppRolesService);
   private oauthService = inject(OAuthService);
   private selectorEvaluator = new PermissionSelectorEvaluator();
+  private coreConfig = inject(CORE_APP_CONFIG);
 
   /** All permission strings the current user holds (empty when not logged in). */
   userPermissions = signal<Set<string>>(new Set());
@@ -28,11 +34,11 @@ export class PermissionService {
   /** Reactive signal: true while permissions are being loaded from the backend. */
   loading = signal(false);
 
-  /** Computed signal: true if the user has any 'priceprovider.admin' permission. */
+  /** Computed signal: true if the user has any permission of this app's namespace. */
   hasAdminPermission = computed(() => {
     const permissions = this.userPermissions();
     for (const p of permissions) {
-      if (p.startsWith('priceprovider.admin:')) {
+      if (p.startsWith(`${this.coreConfig.permissionPrefix}:`)) {
         return true;
       }
     }
@@ -112,7 +118,7 @@ export class PermissionService {
    * Returns true if the user has ANY permission for the given dataType and action,
    * including permissions with selectors.
    *
-   * Examples:
+   * Examples (with the default priceprovider.admin prefix):
    * - priceprovider.admin:PriceRow:read (global permission)
    * - priceprovider.admin:PriceRow[currencyRef=='EUR']:read (selector-based permission)
    *
@@ -120,7 +126,7 @@ export class PermissionService {
    */
   private hasPermissionForAction(dataType: string, action: string): boolean {
     const permissions = this.userPermissions();
-    const prefix = `priceprovider.admin:${dataType}`;
+    const prefix = `${this.coreConfig.permissionPrefix}:${dataType}`;
     const suffix = `:${action}`;
 
     for (const permission of permissions) {
@@ -178,7 +184,7 @@ export class PermissionService {
    * Returns true if the user has permission for the given action on the specific object instance.
    * This evaluates permission selectors against the object.
    *
-   * Examples:
+   * Examples (with the default priceprovider.admin prefix):
    * - priceprovider.admin:PriceRow:read → grants access to ALL price rows
    * - priceprovider.admin:PriceRow[currencyRef=='EUR']:read → grants access only to EUR price rows
    *
@@ -188,14 +194,19 @@ export class PermissionService {
    */
   private hasPermissionForInstance(dataType: string, action: string, obj: any): boolean {
     const permissions = this.userPermissions();
-    const prefix = `priceprovider.admin:${dataType}`;
+    const prefix = `${this.coreConfig.permissionPrefix}:${dataType}`;
     const suffix = `:${action}`;
 
     // Check each permission to see if it grants access to this specific instance
     for (const permission of permissions) {
       if (permission.startsWith(prefix) && permission.endsWith(suffix)) {
-        // Evaluate this permission against the object instance
-        if (this.selectorEvaluator.evaluate(permission, obj)) {
+        // Type boundary like in hasPermissionForAction: the middle must
+        // be empty (global) or a selector, so e.g. a ProductVariant
+        // permission never counts for Product (the selector evaluator
+        // returns true for selector-less permissions).
+        const middle = permission.substring(prefix.length, permission.length - suffix.length);
+        if ((middle === '' || middle.startsWith('[')) &&
+            this.selectorEvaluator.evaluate(permission, obj)) {
           return true; // At least one permission grants access
         }
       }

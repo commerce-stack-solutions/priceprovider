@@ -5,7 +5,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
+import { CORE_APP_CONFIG } from '../../config/core-app-config';
 import { ReferenceDataSource, ReferenceDataSourceResult, ReferenceEditComponent } from '../../components/reference-edit/reference-edit.component';
 import { ReferenceListEditComponent } from '../../components/referencelist-edit/referencelist-edit.component';
 import { EnumSelectorComponent } from '../../components/enum-selector/enum-selector.component';
@@ -41,6 +41,7 @@ import { IsMandatoryPipe } from '../../pipes/is-mandatory.pipe';
 })
 export class GenericFormComponent implements OnInit {
   private route = inject(ActivatedRoute);
+  private coreConfig = inject(CORE_APP_CONFIG);
   private router = inject(Router);
   private http = inject(HttpClient);
   private fb = inject(FormBuilder);
@@ -111,7 +112,7 @@ export class GenericFormComponent implements OnInit {
     this.error.set(null);
     this.fieldErrors.set(new Map());
 
-    const metaUrl = `${environment.apiBaseUrl}admin/api/${this.entityType().toLowerCase()}/$meta`;
+    const metaUrl = `${this.coreConfig.apiBaseUrl}admin/api/${this.entityType().toLowerCase()}/$meta`;
     this.http.get<MetaInfo>(metaUrl).subscribe({
       next: (metaInfo) => {
         this.meta.set(metaInfo);
@@ -169,7 +170,7 @@ export class GenericFormComponent implements OnInit {
   }
 
   private loadEntity(id: string): void {
-    const url = `${environment.apiBaseUrl}admin/api/${this.entityType().toLowerCase()}/${encodeURIComponent(id)}`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/${this.entityType().toLowerCase()}/${encodeURIComponent(id)}`;
     const params = new HttpParams().set('$expand', '$includes,$info,$meta');
 
     this.http.get<any>(url, { params }).subscribe({
@@ -266,7 +267,7 @@ export class GenericFormComponent implements OnInit {
       if (searchTerm) {
         params = params.set('q', `${displayKey}:*${searchTerm}*`);
       }
-      return this.http.get<any>(`${environment.apiBaseUrl}admin/api/${apiPlural}`, { params }).pipe(
+      return this.http.get<any>(`${this.coreConfig.apiBaseUrl}admin/api/${apiPlural}`, { params }).pipe(
         map(res => {
           const items = res.items || [];
           return {
@@ -406,7 +407,7 @@ export class GenericFormComponent implements OnInit {
         return;
       }
 
-      const url = `${environment.apiBaseUrl}admin/api/${this.entityType().toLowerCase()}/${encodeURIComponent(this.id()!)}`;
+      const url = `${this.coreConfig.apiBaseUrl}admin/api/${this.entityType().toLowerCase()}/${encodeURIComponent(this.id()!)}`;
       this.http.patch<any>(url, patches, {
         headers: { 'Content-Type': 'application/json-patch+json' }
       }).subscribe({
@@ -465,7 +466,7 @@ export class GenericFormComponent implements OnInit {
         });
       }
 
-      const url = `${environment.apiBaseUrl}admin/api/${this.entityType().toLowerCase()}/create`;
+      const url = `${this.coreConfig.apiBaseUrl}admin/api/${this.entityType().toLowerCase()}/create`;
       this.http.post<any>(url, payload).subscribe({
         next: (res) => {
           if (res.$messages && res.$messages.length > 0) {

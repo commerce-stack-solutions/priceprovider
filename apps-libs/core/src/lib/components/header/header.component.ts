@@ -5,6 +5,7 @@ import { SessionService } from '../../service/session.service';
 import { AuthService } from '../../service/auth.service';
 import { PermissionService } from '../../service/permission.service';
 import { TranslocoModule } from '@jsverse/transloco';
+import { CORE_APP_CONFIG } from '../../config/core-app-config';
 
 @Component({
   selector: 'app-header',
@@ -24,6 +25,8 @@ export class HeaderComponent implements OnInit {
   sessionService = inject(SessionService);
   authService = inject(AuthService);
   permissionService = inject(PermissionService);
+  /** Header brand of the consuming app (CORE_APP_CONFIG). */
+  brand = inject(CORE_APP_CONFIG).brand;
   showSessionConfig = signal(false);
   showUserInfo = signal(false);
   selectedLanguage: string = this.sessionService.language();

@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { environment } from '../../environments/environment';
+import { CORE_APP_CONFIG } from '../../config/core-app-config';
 import { AppRole, AppRoleList } from '../../model/approle/app-role.model';
 import { MetaInfo } from '../../model/meta-info.model';
 import { Observable } from 'rxjs';
@@ -10,6 +10,7 @@ import { Observable } from 'rxjs';
 })
 export class AppRolesService {
   private http = inject(HttpClient);
+  private coreConfig = inject(CORE_APP_CONFIG);
 
   getAppRoles(page: number, pageSize: number, sortBy?: string[], sortDirection?: string, expand?: string, query?: string): Observable<AppRoleList> {
     let params = new HttpParams()
@@ -33,12 +34,12 @@ export class AppRolesService {
       params = params.set('q', query);
     }
 
-    const url = `${environment.apiBaseUrl}admin/api/app-roles`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/app-roles`;
     return this.http.get<AppRoleList>(url, { params });
   }
 
   getAppRole(id: number, expand?: string): Observable<AppRole> {
-    const url = `${environment.apiBaseUrl}admin/api/app-roles/${id}`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/app-roles/${id}`;
     let params = new HttpParams();
     if (expand) {
       params = params.set('$expand', expand);
@@ -49,7 +50,7 @@ export class AppRolesService {
   }
 
   getAppRoleByName(name: string, expand?: string): Observable<AppRole> {
-    const url = `${environment.apiBaseUrl}admin/api/app-roles/by-name/${encodeURIComponent(name)}`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/app-roles/by-name/${encodeURIComponent(name)}`;
     let params = new HttpParams();
     if (expand) {
       params = params.set('$expand', expand);
@@ -60,39 +61,39 @@ export class AppRolesService {
   }
 
   getMeta(): Observable<MetaInfo> {
-    const url = `${environment.apiBaseUrl}admin/api/app-roles/$meta`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/app-roles/$meta`;
     return this.http.get<MetaInfo>(url);
   }
 
   createAppRole(role: Partial<AppRole>): Observable<AppRole> {
-    const url = `${environment.apiBaseUrl}admin/api/app-roles/create`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/app-roles/create`;
     return this.http.post<AppRole>(url, role);
   }
 
   updateAppRole(id: number, role: Partial<AppRole>): Observable<AppRole> {
-    const url = `${environment.apiBaseUrl}admin/api/app-roles/${id}`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/app-roles/${id}`;
     return this.http.put<AppRole>(url, role);
   }
 
   patchAppRole(id: number, patch: JsonPatchOperation[]): Observable<AppRole> {
-    const url = `${environment.apiBaseUrl}admin/api/app-roles/${id}`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/app-roles/${id}`;
     return this.http.patch<AppRole>(url, patch, {
       headers: { 'Content-Type': 'application/json-patch+json' }
     });
   }
 
   deleteAppRole(id: number): Observable<void> {
-    const url = `${environment.apiBaseUrl}admin/api/app-roles/${id}`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/app-roles/${id}`;
     return this.http.delete<void>(url);
   }
 
   bulkDeleteAppRoles(ids: number[]): Observable<void> {
-    const url = `${environment.apiBaseUrl}admin/api/app-roles/bulk-delete`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/app-roles/bulk-delete`;
     return this.http.post<void>(url, ids);
   }
 
   bulkCreateOrUpdateAppRoles(roles: Partial<AppRole>[]): Observable<AppRole[]> {
-    const url = `${environment.apiBaseUrl}admin/api/app-roles/bulk-create-or-update`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/app-roles/bulk-create-or-update`;
     return this.http.post<AppRole[]>(url, roles);
   }
 }

@@ -10,7 +10,7 @@ import { PermissionService } from '../../service/permission.service';
 import { MessageTranslationService } from '../../service/message-translation.service';
 import { Message } from '../../model/message.model';
 import { MetaInfo, FieldMetadata } from '../../model/meta-info.model';
-import { environment } from '../../environments/environment';
+import { CORE_APP_CONFIG } from '../../config/core-app-config';
 
 @Component({
   selector: 'app-generic-list',
@@ -21,6 +21,7 @@ import { environment } from '../../environments/environment';
 })
 export class GenericListComponent implements OnInit {
   private http = inject(HttpClient);
+  private coreConfig = inject(CORE_APP_CONFIG);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   sessionService = inject(SessionService);
@@ -171,7 +172,7 @@ export class GenericListComponent implements OnInit {
 
   private loadMetaAndData(): void {
     this.loading.set(true);
-    const metaUrl = `${environment.apiBaseUrl}admin/api/${this.entityType().toLowerCase()}/$meta`;
+    const metaUrl = `${this.coreConfig.apiBaseUrl}admin/api/${this.entityType().toLowerCase()}/$meta`;
     this.http.get<MetaInfo>(metaUrl).subscribe({
       next: (metaInfo) => {
         this.meta.set(metaInfo);
@@ -202,7 +203,7 @@ export class GenericListComponent implements OnInit {
       params = params.set('q', queryString);
     }
 
-    const url = `${environment.apiBaseUrl}admin/api/${this.entityType().toLowerCase()}`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/${this.entityType().toLowerCase()}`;
     this.http.get<any>(url, { params }).subscribe({
       next: (data) => {
         this.items.set(data.items ?? []);
@@ -328,7 +329,7 @@ export class GenericListComponent implements OnInit {
   deleteSelected(): void {
     if (confirm(this.transloco.translate('common.messages.confirmDeleteMultiple', { count: this.selectedIds().size }))) {
       const ids = Array.from(this.selectedIds());
-      const url = `${environment.apiBaseUrl}admin/api/${this.entityType().toLowerCase()}/bulk-delete`;
+      const url = `${this.coreConfig.apiBaseUrl}admin/api/${this.entityType().toLowerCase()}/bulk-delete`;
 
       this.http.post<void>(url, ids).subscribe({
         next: () => {

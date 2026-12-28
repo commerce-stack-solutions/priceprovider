@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { environment } from '../../environments/environment';
+import { CORE_APP_CONFIG } from '../../config/core-app-config';
 import { AppPermission, AppPermissionList } from '../../model/approle/app-permission.model';
 import { MetaInfo } from '../../model/meta-info.model';
 import { Observable } from 'rxjs';
@@ -10,6 +10,7 @@ import { Observable } from 'rxjs';
 })
 export class AppPermissionsService {
   private http = inject(HttpClient);
+  private coreConfig = inject(CORE_APP_CONFIG);
 
   getAppPermissions(page: number, pageSize: number, sortBy?: string[], sortDirection?: string, expand?: string, query?: string): Observable<AppPermissionList> {
     let params = new HttpParams()
@@ -33,12 +34,12 @@ export class AppPermissionsService {
       params = params.set('q', query);
     }
 
-    const url = `${environment.apiBaseUrl}admin/api/app-permissions`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/app-permissions`;
     return this.http.get<AppPermissionList>(url, { params });
   }
 
   getAppPermission(id: number, expand?: string): Observable<AppPermission> {
-    const url = `${environment.apiBaseUrl}admin/api/app-permissions/${id}`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/app-permissions/${id}`;
     let params = new HttpParams();
     if (expand) {
       params = params.set('$expand', expand);
@@ -49,39 +50,39 @@ export class AppPermissionsService {
   }
 
   getMeta(): Observable<MetaInfo> {
-    const url = `${environment.apiBaseUrl}admin/api/app-permissions/$meta`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/app-permissions/$meta`;
     return this.http.get<MetaInfo>(url);
   }
 
   createAppPermission(permission: Partial<AppPermission>): Observable<AppPermission> {
-    const url = `${environment.apiBaseUrl}admin/api/app-permissions/create`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/app-permissions/create`;
     return this.http.post<AppPermission>(url, permission);
   }
 
   updateAppPermission(id: number, permission: Partial<AppPermission>): Observable<AppPermission> {
-    const url = `${environment.apiBaseUrl}admin/api/app-permissions/${id}`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/app-permissions/${id}`;
     return this.http.put<AppPermission>(url, permission);
   }
 
   patchAppPermission(id: number, patch: JsonPatchOperation[]): Observable<AppPermission> {
-    const url = `${environment.apiBaseUrl}admin/api/app-permissions/${id}`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/app-permissions/${id}`;
     return this.http.patch<AppPermission>(url, patch, {
       headers: { 'Content-Type': 'application/json-patch+json' }
     });
   }
 
   deleteAppPermission(id: number): Observable<void> {
-    const url = `${environment.apiBaseUrl}admin/api/app-permissions/${id}`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/app-permissions/${id}`;
     return this.http.delete<void>(url);
   }
 
   bulkDeleteAppPermissions(ids: number[]): Observable<void> {
-    const url = `${environment.apiBaseUrl}admin/api/app-permissions/bulk-delete`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/app-permissions/bulk-delete`;
     return this.http.post<void>(url, ids);
   }
 
   bulkCreateOrUpdateAppPermissions(permissions: Partial<AppPermission>[]): Observable<AppPermission[]> {
-    const url = `${environment.apiBaseUrl}admin/api/app-permissions/bulk-create-or-update`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/app-permissions/bulk-create-or-update`;
     return this.http.post<AppPermission[]>(url, permissions);
   }
 }

@@ -11,7 +11,8 @@ import { provideOAuthClient } from 'angular-oauth2-oidc';
 
 import { routes } from './app.routes';
 import { translocoConfig } from './transloco-config';
-import { AuthService } from 'core';
+import { AuthService, provideCoreAppConfig } from 'core';
+import { environment } from './environments/environment';
 import { authInterceptor } from './shared/auth.interceptor';
 import { MenuRegistryLoader } from './menu-registry.loader';
 
@@ -30,6 +31,15 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(withInterceptors([authInterceptor])),
     provideOAuthClient(),
+    // App-agnostic core library (Job #11): pricemanager supplies its
+    // brand, permission namespace, API base URL and OIDC client here;
+    // other apps (productdatamanager) provide their own values.
+    provideCoreAppConfig({
+      brand: 'price|manager',
+      permissionPrefix: 'priceprovider.admin',
+      apiBaseUrl: environment.apiBaseUrl,
+      oidc: environment.oidc,
+    }),
     translocoConfig,
     {
       provide: APP_INITIALIZER,

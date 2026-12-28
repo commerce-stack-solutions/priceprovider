@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { environment } from '../../environments/environment';
+import { CORE_APP_CONFIG } from 'core';
 import { Organization, OrganizationList } from '../../model/organization/organization.model';
 import { MetaInfo } from '../../model/meta-info.model';
 import { Observable } from 'rxjs';
@@ -10,6 +10,7 @@ import { Observable } from 'rxjs';
 })
 export class OrganizationsService {
   private http = inject(HttpClient);
+  private coreConfig = inject(CORE_APP_CONFIG);
 
   getOrganizations(page: number, pageSize: number, sortBy?: string[], sortDirection?: string, expand?: string, query?: string): Observable<OrganizationList> {
     let params = new HttpParams()
@@ -33,12 +34,12 @@ export class OrganizationsService {
       params = params.set('q', query);
     }
     
-    const url = `${environment.apiBaseUrl}admin/api/organizations`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/organizations`;
     return this.http.get<OrganizationList>(url, { params });
   }
 
   getOrganization(id: string, expand?: string): Observable<Organization> {
-    const url = `${environment.apiBaseUrl}admin/api/organizations/${encodeURIComponent(id)}`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/organizations/${encodeURIComponent(id)}`;
     let params = new HttpParams();
     if (expand) {
       params = params.set('$expand', expand);
@@ -49,34 +50,34 @@ export class OrganizationsService {
   }
 
   getMeta(): Observable<MetaInfo> {
-    const url = `${environment.apiBaseUrl}admin/api/organizations/$meta`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/organizations/$meta`;
     return this.http.get<MetaInfo>(url);
   }
 
   createOrganization(organization: Organization): Observable<Organization> {
-    const url = `${environment.apiBaseUrl}admin/api/organizations/create`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/organizations/create`;
     return this.http.post<Organization>(url, organization);
   }
 
   updateOrganization(id: string, organization: Organization): Observable<Organization> {
-    const url = `${environment.apiBaseUrl}admin/api/organizations/${encodeURIComponent(id)}`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/organizations/${encodeURIComponent(id)}`;
     return this.http.put<Organization>(url, organization);
   }
 
   patchOrganization(id: string, patch: JsonPatchOperation[]): Observable<Organization> {
-    const url = `${environment.apiBaseUrl}admin/api/organizations/${encodeURIComponent(id)}`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/organizations/${encodeURIComponent(id)}`;
     return this.http.patch<Organization>(url, patch, {
       headers: { 'Content-Type': 'application/json-patch+json' }
     });
   }
 
   deleteOrganization(id: string): Observable<void> {
-    const url = `${environment.apiBaseUrl}admin/api/organizations/${encodeURIComponent(id)}`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/organizations/${encodeURIComponent(id)}`;
     return this.http.delete<void>(url);
   }
 
   bulkDeleteOrganizations(ids: string[]): Observable<void> {
-    const url = `${environment.apiBaseUrl}admin/api/organizations/bulk-delete`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/organizations/bulk-delete`;
     return this.http.post<void>(url, ids);
   }
 
@@ -85,7 +86,7 @@ export class OrganizationsService {
   }
 
   bulkCreateOrUpdateOrganizations(organizations: Organization[]): Observable<Organization[]> {
-    const url = `${environment.apiBaseUrl}admin/api/organizations/bulk-create-or-update`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/organizations/bulk-create-or-update`;
     return this.http.post<Organization[]>(url, organizations);
   }
 }
