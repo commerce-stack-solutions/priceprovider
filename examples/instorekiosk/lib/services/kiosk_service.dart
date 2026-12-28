@@ -51,6 +51,14 @@ class KioskService extends ChangeNotifier {
     _selectedProduct = products.first;
     await _authService.init();
     await updatePrice();
+    // On web, init() processes the Keycloak login callback (?code=... or
+    // ?error=...); surface a failed callback in the UI instead of
+    // silently showing the logged-out page.
+    final loginError = _authService.lastError;
+    if (loginError != null && !isLoggedIn) {
+      _error = loginError;
+      notifyListeners();
+    }
   }
 
   void selectProduct(Product product) {

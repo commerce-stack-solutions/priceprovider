@@ -60,8 +60,10 @@ void main() {
         'http://127.0.0.1:4000/*',
         'http://127.0.0.1:4000',
         'http://localhost:3002/*',
+        'http://localhost:3002/',
         'http://localhost:3002',
         'http://127.0.0.1:3002/*',
+        'http://127.0.0.1:3002/',
         'http://127.0.0.1:3002',
       ]) {
         expect(redirectUris, contains(uri), reason: 'missing $uri');
@@ -75,6 +77,16 @@ void main() {
         expect(webOrigins, contains(origin), reason: 'missing $origin');
       }
 
+      // The web build must use authorization code + PKCE like desktop:
+      // the implicit flow is disabled for this client, so a web login
+      // sending response_type=id_token/token is rejected by Keycloak
+      // ("Implicit flow is disabled for the client").
+      expect(kiosk['publicClient'], isTrue);
+      expect(kiosk['standardFlowEnabled'], isTrue,
+          reason: 'authorization-code flow must stay enabled for PKCE');
+      expect(kiosk['implicitFlowEnabled'], isFalse,
+          reason: 'implicit flow must stay disabled; web uses code + PKCE');
+
       // Only loopback / custom-scheme URIs for this dev demo client - no
       // broad wildcards and no non-loopback hosts.
       for (final uri in redirectUris) {
@@ -86,6 +98,28 @@ void main() {
           reason: 'unexpected non-loopback redirect URI: $uri',
         );
       }
+    });
+
+    test('docker-compose CORS defaults allow the kiosk web origins', () {
+      // The web build (port 3002) calls the backend on
+      // http://localhost:8080 cross-origin; without these origins in
+      // PPS_CORS_ALLOWED_ORIGINS the browser blocks the price requests
+      // ("ClientException: Failed to fetch").
+      final composeFile = File('../../docker-compose.yml');
+      if (!composeFile.existsSync()) {
+        markTestSkipped(
+            'docker-compose.yml not found (sparse checkout?) - skipping '
+            'CORS origin check');
+        return;
+      }
+      final compose = composeFile.readAsStringSync();
+      final corsLine = compose
+          .split('\n')
+          .singleWhere((l) => l.contains('PPS_CORS_ALLOWED_ORIGINS:'),
+              orElse: () =>
+                  throw StateError('PPS_CORS_ALLOWED_ORIGINS missing'));
+      expect(corsLine, contains('http://localhost:3002'));
+      expect(corsLine, contains('http://127.0.0.1:3002'));
     });
   });
 }

@@ -50,8 +50,16 @@ local loopback HTTP server and Keycloak redirects back to it:
   - The numeric loopback address is used on purpose: on Windows `localhost`
     may resolve to the IPv6 address `::1`, while the callback server binds
     IPv4 only, so the browser callback would never reach the app.
-- Web build redirect URI: the page origin, e.g. `http://localhost:3002` or
-  `http://127.0.0.1:3002` (both spellings are registered).
+- Web build redirect URI: the page origin, e.g. `http://localhost:3002/` or
+  `http://127.0.0.1:3002/` (both spellings are registered). The web build
+  uses the same authorization-code flow with PKCE as the desktop build
+  (`Flow.authorizationCodeWithPKCE` in
+  `lib/services/auth/auth_service_web.dart`); the `Authenticator` helper
+  from `openid_client_browser` only supports the implicit flow, which is
+  disabled for the `instorekiosk` client (`implicitFlowEnabled: false`) and
+  was rejected by Keycloak with "Implicit flow is disabled for the client".
+  `state` and the PKCE `code_verifier` are kept in `localStorage` across the
+  browser redirect and removed after the callback.
 - Mobile redirect URI: `io.commercestacksolutions.instorekiosk://login-callback`
 
 Keycloak matches redirect URIs **exactly**. All loopback spelling variants
@@ -59,6 +67,23 @@ Keycloak matches redirect URIs **exactly**. All loopback spelling variants
 3002 are registered for the `instorekiosk` client in
 `idp/keycloak/realm-export.json`; `test/auth_config_test.dart` guards that
 the app and the realm export stay in sync.
+
+### Web build: CORS origins for the backend
+
+The web build runs on port 3002 (`server.js`) and calls the backend on
+`http://localhost:8080` cross-origin. The default
+`PPS_CORS_ALLOWED_ORIGINS` in the root `docker-compose.yml` therefore
+includes both kiosk origins:
+
+```
+http://localhost,http://localhost:4200,http://localhost:3002,http://127.0.0.1:3002
+```
+
+If you override `PPS_CORS_ALLOWED_ORIGINS`, keep
+`http://localhost:3002,http://127.0.0.1:3002` in the list, otherwise the
+browser blocks the price requests (`ClientException: Failed to fetch`).
+After changing the value, recreate the backend container so it picks up
+the new environment: `docker compose up -d service`.
 
 ### After changing the realm export: recreate the Keycloak container
 
@@ -83,3 +108,15 @@ docker compose up --force-recreate keycloak
    tokens) - check its URL-decoded `redirect_uri` parameter.
 4. Make sure nothing else already listens on port 4000, and that the
    browser can reach `http://127.0.0.1:4000/` after login.
+
+### Troubleshooting: web login / CORS
+
+- "Implicit flow is disabled for the client" (redirect back with
+  `#error=unauthorized_client` or `?error=...`): an old web build still
+  using the implicit flow. Rebuild the web app (`flutter build web`); the
+  authorization URL logged in the browser console must contain
+  `response_type=code` and `code_challenge=...`, and each scope
+  (`openid profile email`) exactly once.
+- Prices do not load in the web build (`ClientException: Failed to
+  fetch`): check the CORS origins above and that the backend container
+  was recreated after changing them.
