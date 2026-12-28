@@ -1,0 +1,10 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+    }
+}
+
+rootProject.name = 'coreserviceapp'
+
+include 'commons'
+project(':commons').projectDir = file('../commons')

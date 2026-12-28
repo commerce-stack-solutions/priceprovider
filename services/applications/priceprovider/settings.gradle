@@ -1,0 +1,21 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+    }
+    includeBuild '../../platform/cdf-plugin'
+}
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'priceprovider'
+
+include 'commons'
+project(':commons').projectDir = file('../../platform/commons')
+
+include 'coreserviceapp'
+project(':coreserviceapp').projectDir = file('../../platform/coreserviceapp')
+
+include 'corebusinessentities'
+project(':corebusinessentities').projectDir = file('../../platform/corebusinessentities')

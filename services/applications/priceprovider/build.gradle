@@ -1,0 +1,114 @@
+import org.cyclonedx.gradle.CyclonedxDirectTask
+
+plugins {
+    id 'org.springframework.boot' version '4.2.1'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'java'
+    id 'io.commercestacksolutions.cdf-codegen'
+    id 'org.cyclonedx.bom' version '3.6.1'
+}
+
+group = 'io.commercestacksolutions.priceproviderservice'
+version = '1.0.0'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation project(':commons')
+    implementation project(':corebusinessentities')
+
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
+    implementation 'com.h2database:h2:2.6.260'
+    implementation 'org.postgresql:postgresql:42.7.15'
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.1'
+    implementation 'io.github.vishwakarma:zjsonpatch:0.6.4'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+test {
+    useJUnitPlatform()
+}
+
+// Disable Class Data Sharing (CDS) to silence "Sharing is only supported..." JVM warnings in tests
+allprojects {
+    tasks.withType(Test).configureEach {
+        jvmArgs '-Xshare:off'
+    }
+}
+
+// Exclude platform packages from priceprovider compilation to avoid duplicates
+sourceSets {
+    main {
+        java {
+            exclude 'io/commercestacksolutions/coreserviceapp/**'
+            exclude 'io/commercestacksolutions/corebusinessentities/**'
+        }
+    }
+}
+
+project(':coreserviceapp') {
+    afterEvaluate {
+        sourceSets {
+            main {
+                java {
+                    srcDir(rootProject.layout.buildDirectory.dir("generated/sources/cdf/java"))
+                    exclude 'io/commercestacksolutions/corebusinessentities/**'
+                    exclude 'io/commercestacksolutions/priceproviderservice/**'
+                }
+            }
+        }
+        compileJava.dependsOn(rootProject.tasks.named('generateClassesFromCDF'))
+    }
+}
+
+project(':corebusinessentities') {
+    afterEvaluate {
+        sourceSets {
+            main {
+                java {
+                    srcDir(rootProject.layout.buildDirectory.dir("generated/sources/cdf/java"))
+                    exclude 'io/commercestacksolutions/coreserviceapp/**'
+                    exclude 'io/commercestacksolutions/priceproviderservice/**'
+                }
+            }
+        }
+        compileJava.dependsOn(rootProject.tasks.named('generateClassesFromCDF'))
+    }
+}
+
+// SBOM / CVE quality gate (see services/doc/020-development/022-sbom-cve-quality-gate.md):
+// Only the resolved runtimeClasspath (incl. transitive dependencies and the
+// platform subprojects) goes into the SBOM; test dependencies are excluded.
+// The aggregate SBOM is written to build/reports/cyclonedx/bom.json and is
+// scanned for CVEs in .github/workflows/sbom-cve.yml (gate: CVSS < 7.0).
+
+allprojects {
+    tasks.named('cyclonedxDirectBom', CyclonedxDirectTask) {
+        includeConfigs = ['runtimeClasspath']
+        failOnUnresolvedDependencies = true
+    }
+}
+
+tasks.named('cyclonedxBom') {
+    // Pin the aggregate SBOM location explicitly; the CI gate scans this file.
+    jsonOutput = layout.buildDirectory.file('reports/cyclonedx/bom.json')
+}

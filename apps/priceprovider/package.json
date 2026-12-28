@@ -1,0 +1,76 @@
+{
+  "name": "pricemanager-app",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "prestart": "npm run ng -- build core && npm run ng -- build corebusiness",
+    "start": "ng serve",
+    "prebuild": "npm run ng -- build core && npm run ng -- build corebusiness",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "pretest": "npm run ng -- build core && npm run ng -- build corebusiness",
+    "test": "ng test pricemanager-app --watch=false --browsers=ChromeHeadless",
+    "pretest:unit": "npm run ng -- build core && npm run ng -- build corebusiness",
+    "test:unit": "ng test pricemanager-app --watch=false --browsers=ChromeHeadless",
+    "test:e2e": "playwright test -c tests/e2e/playwright.config.ts",
+    "test:e2e:ui": "playwright test -c tests/e2e/playwright.config.ts --ui",
+    "test:e2e:headed": "playwright test -c tests/e2e/playwright.config.ts --headed",
+    "test:e2e:debug": "playwright test -c tests/e2e/playwright.config.ts --debug",
+    "test:e2e:report": "playwright show-report",
+    "lint": "ng lint",
+    "e2e": "ng e2e",
+    "sbom": "npm sbom --sbom-format=cyclonedx --omit=dev > sbom-frontend.cdx.json"
+  },
+  "prettier": {
+    "printWidth": 100,
+    "singleQuote": true,
+    "overrides": [
+      {
+        "files": "*.html",
+        "options": {
+          "parser": "angular"
+        }
+      }
+    ]
+  },
+  "private": true,
+  "engines": {
+    "node": "^26.0.0"
+  },
+  "dependencies": {
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/forms": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
+    "@angular/router": "^22.3.4",
+    "@fontsource/roboto": "^6.0.1",
+    "@jsverse/transloco": "^8.4.1",
+    "angular-oauth2-oidc": "^22.0.2",
+    "bootstrap": "^5.3.9",
+    "bootstrap-icons": "^1.13.2",
+    "rxjs": "^7.8.2",
+    "tslib": "^2.9.1"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.4",
+    "@playwright/test": "^1.66.1",
+    "@types/jasmine": "^7.0.0",
+    "baseline-browser-mapping": "^2.11.46",
+    "dotenv": "^18.0.10",
+    "istanbul-lib-instrument": "^6.0.3",
+    "jasmine-core": "^7.1.0",
+    "jsdom": "^31.3.0",
+    "karma": "^6.4.4",
+    "karma-chrome-launcher": "^3.2.0",
+    "karma-coverage": "^2.2.1",
+    "karma-jasmine": "^5.1.0",
+    "karma-jasmine-html-reporter": "^2.3.0",
+    "ng-packagr": "^22.3.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "wait-on": "^9.5.1"
+  }
+}

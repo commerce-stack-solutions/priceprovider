@@ -11,7 +11,6 @@ on:
       - ready_for_review
 
 env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 permissions:
   contents: read
@@ -22,21 +21,27 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: service
+        working-directory: services/applications/priceprovider
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up JDK
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '25'
           cache: gradle
 
       - name: Make Gradle wrapper executable
-        run: chmod +x ./gradlew
+        run: |
+          chmod +x ./gradlew
+          chmod +x ../../platform/commons/gradlew
+
+      - name: Run commons tests
+        working-directory: services/platform/commons
+        run: ./gradlew test
 
       - name: Run service tests
         run: ./gradlew test
@@ -50,7 +55,7 @@ jobs:
           import xml.etree.ElementTree as ET
 
           tests = failures = errors = skipped = 0
-          files = glob.glob('build/test-results/test/*.xml')
+          files = glob.glob('build/test-results/test/*.xml') + glob.glob('../../platform/commons/build/test-results/test/*.xml')
           for path in files:
               root = ET.parse(path).getroot()
               tests += int(root.attrib.get('tests', 0))
@@ -68,10 +73,12 @@ jobs:
 
       - name: Upload service test report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: service-test-report
-          path: service/build/reports/tests/test
+          path: |
+            services/applications/priceprovider/build/reports/tests/test
+            services/platform/commons/build/reports/tests/test
           if-no-files-found: warn
 
   app-angular-tests:
@@ -79,25 +86,25 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: app
+        working-directory: apps/priceprovider
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version: '26'
           cache: npm
-          cache-dependency-path: app/package-lock.json
+          cache-dependency-path: apps/priceprovider/package-lock.json
 
       - name: Install dependencies
         run: npm ci
 
       - name: Run app tests
         run: |
-          npm test -- --watch=false --browsers=ChromeHeadless | tee app-test-output.log
+          npm test | tee app-test-output.log
 
       - name: Summarize app test results
         if: always()
@@ -113,8 +120,8 @@ jobs:
 
       - name: Upload app test log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: app-test-log
-          path: app/app-test-output.log
+          path: apps/priceprovider/app-test-output.log
           if-no-files-found: warn
