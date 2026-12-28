@@ -123,3 +123,58 @@ jobs:
           name: app-test-log
           path: apps/priceprovider/app-test-output.log
           if-no-files-found: warn
+
+  deployment-checks:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.x'
+
+      - name: Check infrastructure image versions (Compose vs Helm)
+        run: python3 deployment/k8s/check-deployment-versions.py
+
+      - name: Check Keycloak realm ConfigMap is in sync
+        run: python3 deployment/k8s/infrastructure/keycloak/sync-realm-configmap.py --check
+
+      - name: Validate Docker Compose files
+        run: |
+          docker compose -f docker-compose.yml config --quiet
+          docker compose -f docker-compose.yml.example config --quiet
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v5
+        with:
+          version: v3.22.2
+
+      - name: Lint infrastructure Helm charts
+        run: |
+          helm lint deployment/k8s/infrastructure/postgres
+          helm lint deployment/k8s/infrastructure/keycloak
+
+      - name: Lint and render local-dev umbrella chart
+        run: |
+          helm dependency update deployment/k8s/environments/local-dev
+          helm lint deployment/k8s/environments/local-dev
+          helm template local-dev deployment/k8s/environments/local-dev \
+            --namespace price-provider \
+            --set gateway.className=deployment-checks \
+            > /tmp/local-dev-rendered.yaml
+
+      - name: Verify rendered images, realm clients and admin env
+        run: |
+          grep -q 'image: "postgres:16-alpine"' /tmp/local-dev-rendered.yaml
+          grep -q 'image: "quay.io/keycloak/keycloak:26.8.4"' /tmp/local-dev-rendered.yaml
+          grep -q '"clientId": "instorekiosk"' /tmp/local-dev-rendered.yaml
+          grep -q 'http://app.priceprovider.local/\*' /tmp/local-dev-rendered.yaml
+          grep -q 'http://shop.priceprovider.local/\*' /tmp/local-dev-rendered.yaml
+          grep -q 'http://rental.priceprovider.local/\*' /tmp/local-dev-rendered.yaml
+          grep -q 'KC_BOOTSTRAP_ADMIN_USERNAME' /tmp/local-dev-rendered.yaml
+          grep -q 'KC_BOOTSTRAP_ADMIN_PASSWORD' /tmp/local-dev-rendered.yaml
+          ! grep -q 'KEYCLOAK_ADMIN' /tmp/local-dev-rendered.yaml
