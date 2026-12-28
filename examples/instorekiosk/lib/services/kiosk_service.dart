@@ -51,6 +51,14 @@ class KioskService extends ChangeNotifier {
     _selectedProduct = products.first;
     await _authService.init();
     await updatePrice();
+    // On web, init() processes the Keycloak login callback (?code=... or
+    // ?error=...); surface a failed callback in the UI instead of
+    // silently showing the logged-out page.
+    final loginError = _authService.lastError;
+    if (loginError != null && !isLoggedIn) {
+      _error = loginError;
+      notifyListeners();
+    }
   }
 
   void selectProduct(Product product) {
@@ -93,9 +101,21 @@ class KioskService extends ChangeNotifier {
   }
 
   Future<void> login() async {
-    await _authService.login();
+    try {
+      await _authService.login();
+      _error = _authService.lastError;
+    } catch (e) {
+      // Surface login failures (e.g. Keycloak redirect_uri errors) in the
+      // UI instead of failing silently.
+      _error = _authService.lastError ?? 'Login failed: $e';
+    }
     notifyListeners();
+    final loginError = _error;
     await updatePrice();
+    if (loginError != null && !isLoggedIn) {
+      _error = loginError;
+      notifyListeners();
+    }
   }
 
   Future<void> logout() async {

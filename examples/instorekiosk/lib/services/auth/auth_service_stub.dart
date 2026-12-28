@@ -15,15 +15,18 @@ class AuthServiceImpl implements AuthService {
   bool _isLoggedIn = false;
   String? _userName;
   String? _organization;
+  String? _lastError;
 
   String? _accessToken;
   String? _refreshToken;
   DateTime? _accessTokenExpiration;
 
-  static const String _clientId = 'instorekiosk';
-  static const String _redirectUri = 'io.commercestacksolutions.instorekiosk://login-callback';
-  static const String _desktopRedirectUri = 'http://localhost:4000/';
-  static const String _discoveryUrl = 'http://localhost:8081/realms/priceprovider/.well-known/openid-configuration';
+  // All OIDC constants live in AuthConfig (auth_service_base.dart) so the
+  // login, refresh and test code share exactly one redirect URI.
+  static const String _clientId = AuthConfig.clientId;
+  static const String _redirectUri = AuthConfig.mobileRedirectUri;
+  static const String _desktopRedirectUri = AuthConfig.desktopRedirectUri;
+  static const String _discoveryUrl = AuthConfig.discoveryUrl;
 
   @override
   bool get isLoggedIn => _isLoggedIn;
@@ -31,6 +34,8 @@ class AuthServiceImpl implements AuthService {
   String? get userName => _userName;
   @override
   String? get organization => _organization;
+  @override
+  String? get lastError => _lastError;
 
   @override
   Future<void> init() async {
@@ -48,6 +53,7 @@ class AuthServiceImpl implements AuthService {
 
   @override
   Future<void> login() async {
+    _lastError = null;
     try {
       final bool isDesktop = !foundation.kIsWeb &&
           (foundation.defaultTargetPlatform == foundation.TargetPlatform.linux ||
@@ -60,7 +66,11 @@ class AuthServiceImpl implements AuthService {
         await _loginMobile();
       }
     } catch (e) {
+      // Do not swallow login failures: keep a user-visible message (shown
+      // via KioskService.error) and rethrow so callers can react.
+      _lastError = 'Login failed: $e';
       developer.log('Login error', error: e);
+      rethrow;
     }
   }
 
@@ -70,7 +80,7 @@ class AuthServiceImpl implements AuthService {
         _clientId,
         _redirectUri,
         discoveryUrl: _discoveryUrl,
-        scopes: ['openid', 'profile', 'email'],
+        scopes: AuthConfig.scopes,
       ),
     );
 
@@ -80,19 +90,34 @@ class AuthServiceImpl implements AuthService {
   }
 
   Future<void> _loginDesktop() async {
-    final issuer = await openid.Issuer.discover(Uri.parse('http://localhost:8081/realms/priceprovider'));
+    final issuer = await openid.Issuer.discover(Uri.parse(AuthConfig.issuerUrl));
     final client = openid.Client(issuer, _clientId);
 
-    final authenticator = openid.Authenticator(
+    // Build the PKCE flow explicitly and pin the redirect URI.
+    // Note: passing `redirectUri:` to the Authenticator constructor would
+    // silently switch openid_client to the non-PKCE authorization-code
+    // flow, so use Authenticator.fromFlow with a PKCE flow instead.
+    // The pinned 127.0.0.1 loopback URI avoids Windows resolving
+    // `localhost` to IPv6 (::1) while the callback server binds IPv4 only,
+    // and it must match a redirect URI of the Keycloak `instorekiosk`
+    // client exactly (see idp/keycloak/realm-export.json).
+    final flow = openid.Flow.authorizationCodeWithPKCE(
       client,
-      scopes: ['openid', 'profile', 'email'],
-      port: 4000,
+      scopes: AuthConfig.scopes,
+    )..redirectUri = Uri.parse(_desktopRedirectUri);
+
+    final authenticator = openid.Authenticator.fromFlow(
+      flow,
       urlLancher: (url) async {
+        // Log the authorization URL (contains no tokens) so a Keycloak
+        // "Invalid parameter: redirect_uri" error can be diagnosed by
+        // comparing its redirect_uri parameter with the realm config.
+        developer.log('Opening Keycloak authorization URL: $url');
         final uri = Uri.parse(url);
         if (await canLaunchUrl(uri)) {
           await launchUrl(uri, mode: LaunchMode.externalApplication);
         } else {
-          developer.log('Could not launch $url');
+          throw Exception('Could not launch authorization URL: $url');
         }
       },
     );
@@ -144,13 +169,35 @@ class AuthServiceImpl implements AuthService {
            foundation.defaultTargetPlatform == foundation.TargetPlatform.windows ||
            foundation.defaultTargetPlatform == foundation.TargetPlatform.macOS);
 
+      if (isDesktop) {
+        // flutter_appauth targets mobile platforms; on desktop refresh via
+        // openid_client (the same library used for the desktop login).
+        final issuer =
+            await openid.Issuer.discover(Uri.parse(AuthConfig.issuerUrl));
+        final client = openid.Client(issuer, _clientId);
+        final credential = client.createCredential(
+          accessToken: _accessToken,
+          refreshToken: _refreshToken,
+          expiresAt: _accessTokenExpiration,
+        );
+        final tokenResponse = await credential.getTokenResponse(true);
+        _accessToken = tokenResponse.accessToken;
+        // Keycloak may rotate the refresh token; keep the old one if the
+        // response does not carry a new one.
+        _refreshToken = tokenResponse.refreshToken ?? _refreshToken;
+        _accessTokenExpiration = tokenResponse.expiresAt;
+        await _saveTokens();
+        await _fetchUserInfo();
+        return;
+      }
+
       final TokenResponse? result = await _appAuth.token(
         TokenRequest(
           _clientId,
-          isDesktop ? _desktopRedirectUri : _redirectUri,
+          _redirectUri,
           discoveryUrl: _discoveryUrl,
           refreshToken: _refreshToken,
-          scopes: ['openid', 'profile', 'email'],
+          scopes: AuthConfig.scopes,
         ),
       );
 
@@ -160,6 +207,7 @@ class AuthServiceImpl implements AuthService {
         await logout();
       }
     } catch (e) {
+      _lastError = 'Session refresh failed: $e';
       developer.log('Refresh error', error: e);
       await logout();
     }
