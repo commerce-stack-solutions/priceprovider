@@ -1,9 +1,10 @@
 # AGENTS.md
-This repository contains two sub-projects:
+This repository contains sub-projects and deployment configurations:
 
 - subfolder `services/` – Java / Spring Boot backend (platform modules + `applications/priceprovider/`), using Gradle; see [services/AGENTS.md](services/AGENTS.md) for shared backend rules and [services/applications/priceprovider/AGENTS.md](services/applications/priceprovider/AGENTS.md) for app-specific details
 - subfolder `apps/priceprovider/` – the pricemanager app is an Angular frontend using Node.js and Bootstrap; see [apps/priceprovider/AGENTS.md](apps/priceprovider/AGENTS.md) for frontend rules
 - subfolder `apps-libs/` – shared Angular libraries (`core`, `corebusiness`); see [apps-libs/AGENTS.md](apps-libs/AGENTS.md) for library rules and build order
+- subfolder `deployment/k8s/` – Kubernetes deployment using Helm charts (`charts/`, `infrastructure/`, `environments/`) and Argo CD GitOps (`argocd/`), see [README.md](deployment/k8s/README.md) for detailed chart architecture, deployment options, and values customization.
 
 Each project follows modern best practices and is structured for scalability, maintainability, and developer productivity.
 
@@ -85,3 +86,4 @@ To ensure consistency and quality in complex tasks, several specialized skills a
 - Always work with the existing codebase and reuse established patterns.
 - Follow project-specific conventions and examples as documented.
 - Consistency and alignment with the defined architecture take priority over personal preferences.
+- For `deployment/k8s/` changes, keep shared Gateway ownership at the environment chart level and use Helm validation from `deployment/k8s/environments/local-dev` before finalizing.
