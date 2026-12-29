@@ -7,6 +7,7 @@ import io.commercestacksolutions.corebusinessentities.dataaccess.channel.entity.
 import io.commercestacksolutions.priceproviderservice.dataaccess.channel.pricerepresentationmode.PriceRepresentationModeDefinition;
 import io.commercestacksolutions.priceproviderservice.dataaccess.channel.pricerepresentationmode.PriceRepresentationModeRegistry;
 import io.commercestacksolutions.corebusinessentities.dataaccess.country.entity.CountryEntity;
+import io.commercestacksolutions.corebusinessentities.facade.channel.guard.ChannelCountryGuard;
 import io.commercestacksolutions.priceproviderservice.dataaccess.pricerow.entity.PriceRowEntity;
 import io.commercestacksolutions.priceproviderservice.dataaccess.pricerow.pricetype.PriceType;
 import io.commercestacksolutions.priceproviderservice.facade.publicprice.mapper.PublicPriceMapper;
