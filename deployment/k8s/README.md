@@ -1,5 +1,7 @@
 # Kubernetes Helm Charts & Argo CD Setup (`deployment/k8s`)
 
+> **Transition notice (deprecated in this repository):** Shared Kubernetes infrastructure, Helm charts, Argo CD GitOps manifests, Flyway init-container orchestration, and the shared Keycloak demo realm are moving to [`commerce-stack-solutions/commercedelivery`](https://github.com/commerce-stack-solutions/commercedelivery). This directory remains temporarily until `commercedelivery` is fully verified in CI and deployment tests; please contribute new K8s/Helm/Argo CD changes there.
+
 This directory contains the Kubernetes setup for Price Provider applications and infrastructure using **Helm**, **Gateway API**, and **Argo CD** (GitOps).
 
 ## Directory Structure

@@ -5,7 +5,7 @@ This repository contains the Price Provider service application, the Price Manag
 - subfolder `services/applications/priceprovider/` – Java / Spring Boot backend (`priceprovider`), using Gradle; see [services/AGENTS.md](services/AGENTS.md) and [services/applications/priceprovider/AGENTS.md](services/applications/priceprovider/AGENTS.md)
 - subfolder `apps/priceprovider/` – the Price Manager Angular 22 frontend (`pricemanager-app`); see [apps/priceprovider/AGENTS.md](apps/priceprovider/AGENTS.md)
 - subfolders `services/platform/` and `apps-libs/` – **documentation stubs only** (shared base modules live in the sibling [`commercecommons`](https://github.com/commerce-stack-solutions/commercecommons) repository)
-- subfolder `deployment/k8s/` – Kubernetes deployment using Helm charts (`charts/`, `infrastructure/`, `environments/`) and Argo CD GitOps (`argocd/`); see [README.md](deployment/k8s/README.md)
+- subfolder `deployment/k8s/` – Kubernetes deployment using Helm charts (`charts/`, `infrastructure/`, `environments/`) and Argo CD GitOps (`argocd/`); see [README.md](deployment/k8s/README.md) *(transitioning to the shared [`commercedelivery`](https://github.com/commerce-stack-solutions/commercedelivery) repository; kept temporarily until verified there)*
 
 ## Base Modules: Referenced from `commercecommons`, Not Copied
 
