@@ -4,8 +4,8 @@ import { App } from './app';
 import { provideOAuthClient } from 'angular-oauth2-oidc';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
+import { provideCoreTransloco } from 'core';
 import { routes } from './app.routes';
-import { translocoConfig } from './transloco-config';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -16,7 +16,7 @@ describe('App', () => {
         provideOAuthClient(),
         provideHttpClient(),
         provideRouter(routes),
-        translocoConfig
+        provideCoreTransloco({ defaultLang: 'en', fallbackLang: 'en' })
       ]
     }).compileComponents();
   });

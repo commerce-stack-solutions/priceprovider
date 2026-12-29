@@ -14,7 +14,7 @@ public class ApiContextResolver extends AbstractApiContextResolver {
     public static final String PUBLIC_PREFIX = "priceprovider.public";
 
     @Override
-    protected String getAdminPermissionPrefix() {
+    public String getAdminPermissionPrefix() {
         return ADMIN_PREFIX;
     }
 

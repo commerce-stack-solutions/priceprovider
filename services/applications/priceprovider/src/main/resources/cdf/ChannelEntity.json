@@ -3,16 +3,14 @@
   "package": "io.commercestacksolutions.corebusinessentities.dataaccess.channel.entity",
   "imports": [
     "io.commercestacksolutions.commons.dataaccess.meta.MetaDynamicEnum",
-    "io.commercestacksolutions.commons.dataaccess.meta.MandatoryField",
-    "io.commercestacksolutions.corebusinessentities.dataaccess.channel.pricerepresentationmode.PriceRepresentationModeDefinition",
-    "io.commercestacksolutions.corebusinessentities.dataaccess.channel.pricerepresentationmode.PriceRepresentationModeType"
+    "io.commercestacksolutions.commons.dataaccess.meta.MandatoryField"
   ],
   "fields": [
     {
       "name": "priceRepresentationMode",
-      "type": "PriceRepresentationModeType",
+      "type": "String",
       "annotations": [
-        "@MetaDynamicEnum(beanType = PriceRepresentationModeDefinition.class)",
+        "@MetaDynamicEnum(beanTypeName = \"io.commercestacksolutions.priceproviderservice.dataaccess.channel.pricerepresentationmode.PriceRepresentationModeDefinition\")",
         "@MandatoryField"
       ]
     }
