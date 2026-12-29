@@ -12,9 +12,13 @@ spring:
     database-platform: ${PPS_JPA_DB_PLATFORM:org.hibernate.dialect.H2Dialect}
     open-in-view: false
     show-sql: false          # Enable SQL logging for debugging
+    hibernate:
+      ddl-auto: ${PPS_JPA_DDL_AUTO:update}
     properties:
       hibernate:
         format_sql: false    # Format SQL for better readability
+  flyway:
+    enabled: ${PPS_FLYWAY_ENABLED:false}
   h2:
     console:
       enabled: true         # Enable H2 console at /h2-console
