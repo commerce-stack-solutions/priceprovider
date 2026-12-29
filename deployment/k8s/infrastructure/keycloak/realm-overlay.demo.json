@@ -1,0 +1,29 @@
+{
+  "description": "Demo-only overlay for the local-dev Helm setup. Merged into idp/keycloak/realm-export.json (single source of truth) by sync-realm-configmap.py to generate templates/configmap.yaml. Holds the *.priceprovider.local redirect URIs / web origins that only the Kubernetes demo setup needs; do not add production values here.",
+  "clients": {
+    "priceprovider-app": {
+      "redirectUris": [
+        "http://app.priceprovider.local/*"
+      ],
+      "webOrigins": [
+        "http://app.priceprovider.local"
+      ]
+    },
+    "shopfrontend": {
+      "redirectUris": [
+        "http://shop.priceprovider.local/*"
+      ],
+      "webOrigins": [
+        "http://shop.priceprovider.local"
+      ]
+    },
+    "rentalfrontend": {
+      "redirectUris": [
+        "http://rental.priceprovider.local/*"
+      ],
+      "webOrigins": [
+        "http://rental.priceprovider.local"
+      ]
+    }
+  }
+}

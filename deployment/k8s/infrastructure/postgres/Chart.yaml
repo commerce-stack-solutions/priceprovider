@@ -3,4 +3,4 @@ name: postgres
 description: Helm chart for PostgreSQL infrastructure component
 type: application
 version: 0.1.0
-appVersion: "15"
+appVersion: "16-alpine"

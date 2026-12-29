@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: quay.io/keycloak/keycloak
-  tag: 26.0.0
+  tag: "26.8.4"
   pullPolicy: IfNotPresent
 
 nameOverride: ""

@@ -74,7 +74,7 @@ This keeps Gateway ownership at the environment layer and avoids duplicating cro
 - **Description**: PostgreSQL database server for storing persistent application data.
 - **Port**: Container and Service port `5432`.
 - **Configurable Values (`values.yaml`)**:
-  - `image.repository` & `image.tag`: `postgres:15`.
+  - `image.repository` & `image.tag`: `postgres:16-alpine`.
   - `persistence.enabled`: Persistent Volume Claim toggle (default `true`, size `1Gi`).
   - `env.postgresDb`, `env.postgresUser`, `env.postgresPassword`: Database initialization parameters.
 
@@ -82,7 +82,7 @@ This keeps Gateway ownership at the environment layer and avoids duplicating cro
 - **Description**: Keycloak server for authentication and authorization.
 - **Port**: Container port `8080`, Service ClusterIP port `80`.
 - **Configurable Values (`values.yaml`)**:
-  - `image.repository` & `image.tag`: `quay.io/keycloak/keycloak:26.0.0`.
+  - `image.repository` & `image.tag`: `quay.io/keycloak/keycloak:26.8.4`.
   - `args`: Arguments passed to Keycloak (`start-dev`, `--import-realm`).
   - `env.keycloakAdmin`, `env.keycloakAdminPassword`: Admin credentials.
   - Auto-mounts `realm-export.json` ConfigMap into `/opt/keycloak/data/import` for automatic realm initialization.
@@ -185,3 +185,63 @@ kubectl apply -f argocd/local-dev-infrastructure.yaml
 ```
 
 3. Argo CD will continuously sync state with repository: `https://github.com/commerce-stack-solutions/priceprovider.git` on branch `develop`.
+
+---
+
+## Image Versions, Realm Sync and Drift Checks
+
+The infrastructure image versions are kept in sync between Docker Compose
+(`docker-compose.yml` / `docker-compose.yml.example`) and the Helm charts:
+
+- PostgreSQL: `postgres:16-alpine` (Compose and `infrastructure/postgres`)
+- Keycloak: `quay.io/keycloak/keycloak:26.8.4` (Compose and
+  `infrastructure/keycloak`; pinned patch version, no floating tag)
+
+> **Postgres major-version change (15 -> 16):** existing Helm PVC data from
+> Postgres 15 cannot be started by Postgres 16. The local-dev/demo data is
+> disposable: delete the Postgres PVC (and the Keycloak realm state, if any)
+> before upgrading, then redeploy so the database and realm are recreated.
+> The same applies to the Docker Compose `postgres_data` volume if it still
+> holds a Postgres 15 data directory.
+
+> **Keycloak admin bootstrap:** Keycloak 26.x uses
+> `KC_BOOTSTRAP_ADMIN_USERNAME` / `KC_BOOTSTRAP_ADMIN_PASSWORD`. The old
+> `KEYCLOAK_ADMIN` / `KEYCLOAK_ADMIN_PASSWORD` variables are no longer set by
+> Compose or the Helm chart; rename them in your local `.env` if you use one.
+> The Helm values keys `env.keycloakAdmin` / `env.keycloakAdminPassword`
+> are unchanged.
+
+### Keycloak realm: single source of truth + demo overlay
+
+`idp/keycloak/realm-export.json` is the single source of truth for the demo
+realm (it is a demo export, not a production realm definition). The Helm
+ConfigMap `infrastructure/keycloak/templates/configmap.yaml` is **generated**
+from it — do not edit it by hand. The additional
+`*.priceprovider.local` redirect URIs / web origins that only the local-dev
+demo setup needs live in
+`infrastructure/keycloak/realm-overlay.demo.json` and are merged into the
+generated ConfigMap per client.
+
+After changing the realm export or the overlay, regenerate the ConfigMap:
+
+```bash
+python3 deployment/k8s/infrastructure/keycloak/sync-realm-configmap.py
+# verify only (used by CI, exits non-zero on drift):
+python3 deployment/k8s/infrastructure/keycloak/sync-realm-configmap.py --check
+```
+
+### Drift check (CI)
+
+The `deployment-checks` job in `.github/workflows/pr-tests.yml` guards
+against renewed drift. It runs the version check
+(`deployment/k8s/check-deployment-versions.py`), the realm sync check,
+`docker compose config` for both Compose files, and `helm lint` /
+`helm template` for the infrastructure charts and the `local-dev` umbrella
+chart. Both checks also run locally with plain Python 3:
+
+```bash
+python3 deployment/k8s/check-deployment-versions.py
+```
+
+`deployment/kubernetes-basic-setup/` is intentionally not covered by these
+checks; it is legacy and will be removed once the Helm charts are proven.
