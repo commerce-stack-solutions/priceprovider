@@ -2,7 +2,7 @@ import { Injectable, inject, signal, effect, untracked } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router, NavigationEnd } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
-import { environment } from '../environments/environment';
+import { CORE_APP_CONFIG } from '../config/core-app-config';
 import { Language } from '../model/language/language.model';
 import { filter } from 'rxjs/operators';
 import { AuthService } from './auth.service';
@@ -17,6 +17,7 @@ export class SessionService {
   ];
 
   private http = inject(HttpClient);
+  private coreConfig = inject(CORE_APP_CONFIG);
   private translocoService = inject(TranslocoService);
   private router = inject(Router);
   private authService = inject(AuthService);
@@ -70,7 +71,7 @@ export class SessionService {
   }
 
   private loadAvailableLanguages(): void {
-    const url = `${environment.apiBaseUrl}admin/api/languages?q=active:true`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/languages?q=active:true`;
     this.http.get<{ items: Language[] }>(url).subscribe({
       next: (response) => {
         this.availableLanguages.set(response.items);

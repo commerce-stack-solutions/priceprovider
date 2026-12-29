@@ -1,6 +1,6 @@
-import { Injectable, signal } from '@angular/core';
+import { Inject, Injectable, signal } from '@angular/core';
 import { OAuthService, AuthConfig, OAuthEvent } from 'angular-oauth2-oidc';
-import { environment } from '../environments/environment';
+import { CORE_APP_CONFIG, CoreAppConfig } from '../config/core-app-config';
 
 export interface UserProfile {
   sub: string;
@@ -12,10 +12,10 @@ export interface UserProfile {
 
 /**
  * AuthService wraps the angular-oauth2-oidc OAuthService to provide OIDC login/logout
- * and JWT token access for the Price Provider App.
+ * and JWT token access for the consuming app.
  *
- * Configures Authorization Code Flow with PKCE using the Keycloak realm defined
- * in the application environment.
+ * Configures Authorization Code Flow with PKCE using the Keycloak realm and
+ * client from the app's CORE_APP_CONFIG (provideCoreAppConfig).
  */
 @Injectable({
   providedIn: 'root'
@@ -32,19 +32,22 @@ export class AuthService {
   /** Reactive signal: role IDs extracted from the JWT access token */
   userRoles = signal<string[]>([]);
 
-  constructor(private oauthService: OAuthService) {
+  constructor(
+    private oauthService: OAuthService,
+    @Inject(CORE_APP_CONFIG) private coreConfig: CoreAppConfig,
+  ) {
     this.configure();
   }
 
   private configure(): void {
     const authConfig: AuthConfig = {
-      issuer: environment.oidc.issuerUri,
+      issuer: this.coreConfig.oidc.issuerUri,
       redirectUri: window.location.origin + '/',
       postLogoutRedirectUri: window.location.origin + '/',
-      clientId: environment.oidc.clientId,
-      scope: environment.oidc.scope,
+      clientId: this.coreConfig.oidc.clientId,
+      scope: this.coreConfig.oidc.scope,
       responseType: 'code',
-      requireHttps: environment.oidc.requireHttps,
+      requireHttps: this.coreConfig.oidc.requireHttps,
       showDebugInformation: false,
       clearHashAfterLogin: true,
     };
@@ -148,12 +151,14 @@ export class AuthService {
       const payload = JSON.parse(jsonPayload);
 
       // Try client-specific roles first
-      const clientId = environment.oidc.clientId;
+      const clientId = this.coreConfig.oidc.clientId;
       const clientRoles: string[] | undefined = payload?.resource_access?.[clientId]?.roles;
       if (clientRoles?.length) return clientRoles;
 
       // Try alternate client ID used in some deployments
-      const altClientRoles: string[] | undefined = payload?.resource_access?.['priceproviderservice']?.roles;
+      const altClientRoles: string[] | undefined = this.coreConfig.oidc.altClientId
+        ? payload?.resource_access?.[this.coreConfig.oidc.altClientId]?.roles
+        : undefined;
       if (altClientRoles?.length) return altClientRoles;
 
       // Fall back to realm-level roles

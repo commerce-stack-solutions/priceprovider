@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { environment } from '../../environments/environment';
+import { CORE_APP_CONFIG } from 'core';
 import { Currency, CurrencyList } from '../../model/currency/currency.model';
 import { MetaInfo } from '../../model/meta-info.model';
 import { Observable } from 'rxjs';
@@ -10,6 +10,7 @@ import { Observable } from 'rxjs';
 })
 export class CurrenciesService {
   private http = inject(HttpClient);
+  private coreConfig = inject(CORE_APP_CONFIG);
 
   getCurrencies(page: number, pageSize: number, sortBy?: string[], sortDirection?: string, query?: string): Observable<CurrencyList> {
     let params = new HttpParams()
@@ -29,45 +30,45 @@ export class CurrenciesService {
       params = params.set('q', query);
     }
     
-    const url = `${environment.apiBaseUrl}admin/api/currencies`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/currencies`;
     return this.http.get<CurrencyList>(url, { params });
   }
 
   getCurrency(currencyKey: string): Observable<Currency> {
-    const url = `${environment.apiBaseUrl}admin/api/currencies/${encodeURIComponent(currencyKey)}`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/currencies/${encodeURIComponent(currencyKey)}`;
     const params = new HttpParams()
       .set('$expand', '$includes,$info,$meta');
     return this.http.get<Currency>(url, { params });
   }
 
   getMeta(): Observable<MetaInfo> {
-    return this.http.get<MetaInfo>(`${environment.apiBaseUrl}admin/api/currencies/$meta`);
+    return this.http.get<MetaInfo>(`${this.coreConfig.apiBaseUrl}admin/api/currencies/$meta`);
   }
 
   createCurrency(currency: Currency): Observable<Currency> {
-    const url = `${environment.apiBaseUrl}admin/api/currencies/create`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/currencies/create`;
     return this.http.post<Currency>(url, currency);
   }
 
   updateCurrency(currencyKey: string, currency: Currency): Observable<Currency> {
-    const url = `${environment.apiBaseUrl}admin/api/currencies/${encodeURIComponent(currencyKey)}`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/currencies/${encodeURIComponent(currencyKey)}`;
     return this.http.put<Currency>(url, currency);
   }
 
   patchCurrency(currencyKey: string, patch: JsonPatchOperation[]): Observable<Currency> {
-    const url = `${environment.apiBaseUrl}admin/api/currencies/${encodeURIComponent(currencyKey)}`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/currencies/${encodeURIComponent(currencyKey)}`;
     return this.http.patch<Currency>(url, patch, {
       headers: { 'Content-Type': 'application/json-patch+json' }
     });
   }
 
   deleteCurrency(currencyKey: string): Observable<void> {
-    const url = `${environment.apiBaseUrl}admin/api/currencies/${encodeURIComponent(currencyKey)}`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/currencies/${encodeURIComponent(currencyKey)}`;
     return this.http.delete<void>(url);
   }
 
   bulkDeleteCurrencies(currencyKeys: string[]): Observable<void> {
-    const url = `${environment.apiBaseUrl}admin/api/currencies/bulk-delete`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/currencies/bulk-delete`;
     return this.http.post<void>(url, currencyKeys);
   }
 }

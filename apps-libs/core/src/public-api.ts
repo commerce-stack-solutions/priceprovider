@@ -2,6 +2,9 @@
  * Public API Surface of core
  */
 
+// App configuration (brand, permission prefix, apiBaseUrl, OIDC)
+export * from './lib/config/core-app-config';
+
 // Components
 export * from './lib/components/info-section/info-section.component';
 export * from './lib/components/header/header.component';

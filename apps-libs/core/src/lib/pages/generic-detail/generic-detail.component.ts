@@ -10,7 +10,7 @@ import { LabelService } from '../../service/label.service';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { PermissionService } from '../../service/permission.service';
 import { MetaInfo, FieldMetadata } from '../../model/meta-info.model';
-import { environment } from '../../environments/environment';
+import { CORE_APP_CONFIG } from '../../config/core-app-config';
 
 @Component({
   selector: 'app-generic-detail',
@@ -24,6 +24,7 @@ import { environment } from '../../environments/environment';
 })
 export class GenericDetailComponent implements OnInit {
   private http = inject(HttpClient);
+  private coreConfig = inject(CORE_APP_CONFIG);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   sessionService = inject(SessionService);
@@ -146,7 +147,7 @@ export class GenericDetailComponent implements OnInit {
   }
 
   private loadMetaAndData(id: string): void {
-    const metaUrl = `${environment.apiBaseUrl}admin/api/${this.entityType().toLowerCase()}/$meta`;
+    const metaUrl = `${this.coreConfig.apiBaseUrl}admin/api/${this.entityType().toLowerCase()}/$meta`;
     this.http.get<MetaInfo>(metaUrl).subscribe({
       next: (metaInfo) => {
         this.meta.set(metaInfo);
@@ -159,7 +160,7 @@ export class GenericDetailComponent implements OnInit {
   }
 
   private loadEntity(id: string): void {
-    const url = `${environment.apiBaseUrl}admin/api/${this.entityType().toLowerCase()}/${encodeURIComponent(id)}`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/${this.entityType().toLowerCase()}/${encodeURIComponent(id)}`;
     const params = new HttpParams().set('$expand', '$includes,$info,$meta');
 
     this.http.get<any>(url, { params }).subscribe({
@@ -183,7 +184,7 @@ export class GenericDetailComponent implements OnInit {
     if (!this.canDelete() || !this.id()) return;
 
     if (confirm(this.transloco.translate('common.messages.confirmDelete'))) {
-      const url = `${environment.apiBaseUrl}admin/api/${this.entityType().toLowerCase()}/${encodeURIComponent(this.id()!)}`;
+      const url = `${this.coreConfig.apiBaseUrl}admin/api/${this.entityType().toLowerCase()}/${encodeURIComponent(this.id()!)}`;
       this.http.delete<void>(url).subscribe({
         next: () => {
         this.router.navigate(['/' + this.lang(), this.entityType().toLowerCase()]);

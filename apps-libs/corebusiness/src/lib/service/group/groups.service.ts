@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { environment } from '../../environments/environment';
+import { CORE_APP_CONFIG } from 'core';
 import { Group, GroupList } from '../../model/group/group.model';
 import { MetaInfo } from '../../model/meta-info.model';
 import { Observable } from 'rxjs';
@@ -10,6 +10,7 @@ import { Observable } from 'rxjs';
 })
 export class GroupsService {
   private http = inject(HttpClient);
+  private coreConfig = inject(CORE_APP_CONFIG);
 
   getGroups(page: number, pageSize: number, sortBy?: string[], sortDirection?: string, expand?: string, query?: string): Observable<GroupList> {
     let params = new HttpParams()
@@ -33,12 +34,12 @@ export class GroupsService {
       params = params.set('q', query);
     }
     
-    const url = `${environment.apiBaseUrl}admin/api/groups`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/groups`;
     return this.http.get<GroupList>(url, { params });
   }
 
   getGroup(id: string, expand?: string): Observable<Group> {
-    const url = `${environment.apiBaseUrl}admin/api/groups/${encodeURIComponent(id)}`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/groups/${encodeURIComponent(id)}`;
     let params = new HttpParams();
     if (expand) {
       params = params.set('$expand', expand);
@@ -49,39 +50,39 @@ export class GroupsService {
   }
 
   getMeta(): Observable<MetaInfo> {
-    const url = `${environment.apiBaseUrl}admin/api/groups/$meta`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/groups/$meta`;
     return this.http.get<MetaInfo>(url);
   }
 
   createGroup(group: Group): Observable<Group> {
-    const url = `${environment.apiBaseUrl}admin/api/groups/create`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/groups/create`;
     return this.http.post<Group>(url, group);
   }
 
   updateGroup(id: string, group: Group): Observable<Group> {
-    const url = `${environment.apiBaseUrl}admin/api/groups/${encodeURIComponent(id)}`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/groups/${encodeURIComponent(id)}`;
     return this.http.put<Group>(url, group);
   }
 
   patchGroup(id: string, patch: JsonPatchOperation[]): Observable<Group> {
-    const url = `${environment.apiBaseUrl}admin/api/groups/${encodeURIComponent(id)}`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/groups/${encodeURIComponent(id)}`;
     return this.http.patch<Group>(url, patch, {
       headers: { 'Content-Type': 'application/json-patch+json' }
     });
   }
 
   deleteGroup(id: string): Observable<void> {
-    const url = `${environment.apiBaseUrl}admin/api/groups/${encodeURIComponent(id)}`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/groups/${encodeURIComponent(id)}`;
     return this.http.delete<void>(url);
   }
 
   bulkDeleteGroups(ids: string[]): Observable<void> {
-    const url = `${environment.apiBaseUrl}admin/api/groups/bulk-delete`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/groups/bulk-delete`;
     return this.http.post<void>(url, ids);
   }
 
   bulkCreateOrUpdateGroups(groups: Group[]): Observable<Group[]> {
-    const url = `${environment.apiBaseUrl}admin/api/groups/bulk-create-or-update`;
+    const url = `${this.coreConfig.apiBaseUrl}admin/api/groups/bulk-create-or-update`;
     return this.http.post<Group[]>(url, groups);
   }
 }
