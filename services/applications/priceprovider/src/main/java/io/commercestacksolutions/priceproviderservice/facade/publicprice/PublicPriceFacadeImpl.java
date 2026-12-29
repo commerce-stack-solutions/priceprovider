@@ -4,7 +4,7 @@ import io.commercestacksolutions.commons.exception.NotFoundException;
 import io.commercestacksolutions.commons.mapper.RestResponseMappingContext;
 import io.commercestacksolutions.commons.mapper.exception.DataMappingException;
 import io.commercestacksolutions.corebusinessentities.dataaccess.channel.entity.ChannelEntity;
-import io.commercestacksolutions.corebusinessentities.dataaccess.channel.pricerepresentationmode.PriceRepresentationModeDefinition;
+import io.commercestacksolutions.priceproviderservice.dataaccess.channel.pricerepresentationmode.PriceRepresentationModeDefinition;
 import io.commercestacksolutions.corebusinessentities.dataaccess.country.entity.CountryEntity;
 import io.commercestacksolutions.priceproviderservice.dataaccess.pricerow.entity.PriceRowEntity;
 import io.commercestacksolutions.priceproviderservice.dataaccess.pricerow.pricetype.PriceType;
@@ -55,10 +55,10 @@ public class PublicPriceFacadeImpl implements PublicPriceFacade {
         ChannelEntity channel = channelService.getChannel(channelId);
         if (channel != null
                 && channel.getPriceRepresentationMode() != null
-                && channel.getPriceRepresentationMode().code() != null) {
+                && !channel.getPriceRepresentationMode().isBlank()) {
             try {
                 return applicationContext.getBean(
-                        channel.getPriceRepresentationMode().code(), PriceRepresentationModeDefinition.class);
+                        channel.getPriceRepresentationMode(), PriceRepresentationModeDefinition.class);
             } catch (Exception ignored) {
             }
         }
