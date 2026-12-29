@@ -26,6 +26,8 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
 
     implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
+    implementation 'org.springframework.boot:spring-boot-starter-flyway'
+    runtimeOnly 'org.flywaydb:flyway-database-postgresql'
     implementation 'com.h2database:h2:2.6.260'
     implementation 'org.postgresql:postgresql:42.7.15'
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.1'

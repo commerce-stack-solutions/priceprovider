@@ -9,7 +9,15 @@ spring:
     open-in-view: false
     show-sql: false
     hibernate:
-      ddl-auto: update
+      # Production/Kubernetes default is 'none' for rolling-update and rollback
+      # compatibility between versions N-1 and N (ADR-004). Demo docker-compose
+      # and the 'dev' profile set 'update'; the 'test' profile uses Flyway + 'validate'.
+      ddl-auto: ${PPS_JPA_DDL_AUTO:none}
+  flyway:
+    # In production/Kubernetes migrations run externally via a dedicated
+    # Flyway init container / Helm pre-upgrade hook (ADR-004).
+    enabled: ${PPS_FLYWAY_ENABLED:false}
+    locations: classpath:db/migration
   security:
     oauth2:
       resourceserver:

@@ -253,12 +253,11 @@ For production deployments, PostgreSQL is recommended. The service automatically
 - `PPS_DB_DRIVER` - Database driver class (e.g., `org.postgresql.Driver`)
 - `PPS_JPA_DB_PLATFORM` - Hibernate dialect (e.g., `org.hibernate.dialect.PostgreSQLDialect`)
 
-The service will automatically:
-- Use the specified database driver
-- Set the appropriate Hibernate dialect
-- Create/update the database schema on startup
-
-**Note:** When using Docker Compose, these are automatically configured via the `PPS_DB_*` environment variables.
+The service uses **app-owned SemVer Flyway migrations** (`src/main/resources/db/migration/V1.0.0__initial_schema.sql`; see `commercecommons` [ADR-004](../../../../commercecommons/docs/backend/010-architecture/024-adr004-database-migrations-and-ddl-strategy.md)):
+- **Production / Kubernetes (default):** `spring.jpa.hibernate.ddl-auto=none` and `spring.flyway.enabled=false` — migrations run externally via a dedicated Flyway init container / Helm pre-upgrade hook for rolling-update and rollback compatibility.
+- **Docker Compose (local demo):** sets `PPS_JPA_DDL_AUTO=update` for fast out-of-the-box demo startup.
+- **`dev` profile:** H2 in-memory with `ddl-auto: update` and `flyway.enabled: false`.
+- **`test` profile:** H2 (`MODE=PostgreSQL`) with `flyway.enabled: true` and `ddl-auto: validate`, plus `FlywayMigrationAndRollbackTest`.
 
 ### Sample Data
 

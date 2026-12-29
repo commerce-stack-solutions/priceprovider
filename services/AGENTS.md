@@ -76,4 +76,5 @@ Flow: `Client -> Controller -> Facade -> Service -> Repository` (`Facade` conver
 - [Controller Layer (Exceptions, OpenAPI, PATCH)](../../commercecommons/docs/backend/020-development/014-development-guide-controller-layer.md)
 - [CDF Code Generation Guide](../../commercecommons/docs/backend/020-development/016-cdf-code-generation-guide.md)
 - [REST API Conventions](../../commercecommons/docs/backend/020-development/017-rest-api-conventions.md)
+- [ADR-004: Database Migrations (Flyway), `ddl-auto` & Rollbacks](../../commercecommons/docs/backend/010-architecture/024-adr004-database-migrations-and-ddl-strategy.md)
 - [SBOM / CVE Quality Gate](../../commercecommons/docs/backend/020-development/022-sbom-cve-quality-gate.md)

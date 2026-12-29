@@ -50,6 +50,9 @@ services:
       PPS_DB_PASSWORD: ${PPS_DB_PASSWORD:-postgres}
       PPS_DB_DRIVER: ${PPS_DB_DRIVER:-org.postgresql.Driver}
       PPS_JPA_DB_PLATFORM: ${PPS_JPA_DB_PLATFORM:-org.hibernate.dialect.PostgreSQLDialect}
+      # Docker Compose is for quick local demos/setup (ADR-004); production Helm
+      # deployments run ddl-auto=none with an external Flyway init container.
+      PPS_JPA_DDL_AUTO: ${PPS_JPA_DDL_AUTO:-update}
       PPS_OIDC_ISSUER_URI: ${PPS_OIDC_ISSUER_URI:-http://localhost:8081/realms/priceprovider}
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: ${PPS_OIDC_JWK_SET_URI:-http://keycloak:8080/realms/priceprovider/protocol/openid-connect/certs}
       PPS_OIDC_CLIENT_ID: ${PPS_OIDC_CLIENT_ID:-priceprovider-service}
