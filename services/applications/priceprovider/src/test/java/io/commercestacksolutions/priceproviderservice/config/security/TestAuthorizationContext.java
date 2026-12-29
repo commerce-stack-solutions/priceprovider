@@ -70,12 +70,4 @@ public class TestAuthorizationContext extends AuthorizationContext {
     public String getCurrentOrganization() {
         return null;
     }
-
-    private Authentication getAuthentication() {
-        try {
-            return SecurityContextHolder.getContext().getAuthentication();
-        } catch (Exception e) {
-            return null;
-        }
-    }
 }
