@@ -1,0 +1,18 @@
+# Dedicated lightweight Flyway migration image for Price Provider Service (ADR-004).
+# Used as a Kubernetes Pod initContainer or Helm pre-upgrade Job in
+# commerce-stack-solutions/commercedelivery.
+#
+# Build from services/applications/priceprovider:
+#   docker build -f Dockerfile.db-migrate -t price-provider-db-migrate:0.0.0-SNAPSHOT .
+#
+# Runtime environment variables:
+#   FLYWAY_URL       - JDBC URL (e.g. jdbc:postgresql://postgres:5432/priceProviderService)
+#   FLYWAY_USER      - Database user with DDL privileges
+#   FLYWAY_PASSWORD  - Database password
+FROM flyway/flyway:11-alpine
+
+COPY src/main/resources/db/migration /flyway/migrations
+ENV FLYWAY_LOCATIONS=filesystem:/flyway/migrations
+
+# Wait up to ~60s for database readiness and apply pending migrations idempotently.
+CMD ["-connectRetries=30", "-connectRetriesInterval=2", "migrate"]
