@@ -274,7 +274,7 @@ service-config:
 
 ## Documentation
 
-For comprehensive documentation on architecture, development guidelines, features, and API reference, see the [doc/](doc/) directory.
+For Price Provider-specific backend documentation see [`services/doc/`](../../doc/). Shared platform architecture, development guidelines, features, and API reference live in the sibling `commercecommons` repository ([`docs/backend/`](../../../../commercecommons/docs/backend/)).
 
 ### Key Features
 
@@ -290,8 +290,8 @@ For comprehensive documentation on architecture, development guidelines, feature
 
 ### Quick Links
 
-- [Architecture Overview](doc/010-architecture/010-overview.md)
-- [Development Guide](doc/020-development/010-development-guide.md)
-- [Permission Selectors - Business User Guide](doc/030-features/090-permissions/010-permission-selectors-user-guide.md)
-- [Permission Selectors - Technical Guide](doc/030-features/090-permissions/020-permission-selectors-developer-guide.md)
-- [API Reference](doc/040-api-reference/010-general-concept.md)
+- [Architecture Overview](../../../../commercecommons/docs/backend/010-architecture/010-overview.md)
+- [Development Guide](../../../../commercecommons/docs/backend/020-development/010-development-guide.md)
+- [Permission Selectors - Business User Guide](../../../../commercecommons/docs/backend/030-features/090-permissions/010-permission-selectors-user-guide.md)
+- [Permission Selectors - Technical Guide](../../../../commercecommons/docs/backend/030-features/090-permissions/020-permission-selectors-developer-guide.md)
+- [API Reference](../../../../commercecommons/docs/backend/040-api-reference/010-general-concept.md)

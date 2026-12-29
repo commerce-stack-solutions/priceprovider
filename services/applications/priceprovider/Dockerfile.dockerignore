@@ -1,0 +1,18 @@
+# BuildKit per-Dockerfile ignore rules for parent workspace build context
+# (contains sibling commercecommons/ and priceprovider/ repositories).
+# Whitelist only the platform modules and priceprovider service sources and
+# exclude host Gradle build/cache directories.
+
+*
+!commercecommons/services/platform/cdf-plugin/
+!commercecommons/services/platform/commons/
+!commercecommons/services/platform/corebusinessentities/
+!commercecommons/services/platform/coreserviceapp/
+!priceprovider/services/applications/priceprovider/
+
+**/build
+**/.gradle
+**/out
+**/.git
+**/.idea
+**/*.iml

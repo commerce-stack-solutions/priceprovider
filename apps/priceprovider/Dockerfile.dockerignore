@@ -1,0 +1,19 @@
+# BuildKit per-Dockerfile ignore rules for parent workspace build context
+# (contains sibling commercecommons/ and priceprovider/ repositories).
+# Whitelist only the directories required by apps/priceprovider/Dockerfile and
+# exclude host node_modules/build outputs so they never bloat the context or
+# overwrite Alpine container dependencies installed via `npm ci`.
+
+*
+!commercecommons/apps-libs/
+!priceprovider/apps/priceprovider/
+
+**/node_modules
+**/dist
+**/.angular
+**/.git
+**/coverage
+**/test-results
+**/playwright-report
+**/sbom-frontend.cdx.json
+**/*.log

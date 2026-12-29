@@ -3,7 +3,8 @@ pluginManagement {
         gradlePluginPortal()
         mavenCentral()
     }
-    def platformPath = System.getenv('COMMERCE_STACK_PLATFORM_DIR')
+    def platformPath = gradle.startParameter.projectProperties['commerceStackPlatformDir']
+            ?: System.getenv('COMMERCE_STACK_PLATFORM_DIR')
             ?: '../../../../commercecommons/services/platform'
     def platformDir = new File(platformPath).isAbsolute()
             ? new File(platformPath)

@@ -412,5 +412,5 @@ Different entities use different strategies when processing `bulk-create-or-upda
 
 ## See Also
 
-- [Query Filtering Usage Guide](010-query-filtering-usage.md) - For filtering price rows
-- [Development Guide](../020-development/010-development-guide.md) - General API development information
+- [Query Filtering Usage Guide](../../../../commercecommons/docs/backend/030-features/010-query-filtering-usage.md) - For filtering price rows
+- [Development Guide](../../../../commercecommons/docs/backend/020-development/010-development-guide.md) - General API development information
