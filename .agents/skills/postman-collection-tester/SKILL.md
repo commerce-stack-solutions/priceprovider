@@ -115,14 +115,15 @@ services/applications/priceprovider/postman/pps-postmancollection.json   ← col
 services/applications/priceprovider/postman/pps-environment.json         ← environment file with all pre-configured variables
 ```
 
-# Updating the Collection
+# Updating the Collection (Mandatory per Definition of Done)
 
-When modifying or extending the collection:
+When modifying or extending any API endpoint, field, filter, validation, or RBAC rule:
 
-1. Open the collection in Postman or edit the JSON directly
+1. Open the collection in Postman or edit `postman/pps-postmancollection.json` directly
 2. Ensure all request bodies for entities with mandatory fields include those fields
-3. Verify that the test assertions match the expected API behavior
-4. Run with Newman to confirm all tests pass on a fresh dev database
+3. Add both **Happy Path** and **Angry Path** (`400`, `401`, `403`, `404`, `405`, `409`) requests with `pm.test(...)` assertions
+4. **Execute with Newman** on a fresh `dev` database to confirm **0 failed assertions**
+5. Ensure Unit Tests, Integration/Controller & Security Tests (`./gradlew :test`), Technical Docs, and User/Business Guides are updated in parallel (see [Definition of Done](../../../../commercecommons/.agents/skills/definition-of-done/SKILL.md))
 
 ## Key Mandatory Fields per Entity (as of current version)
 | Entity      | Mandatory Fields (besides ID)       |
@@ -135,6 +136,8 @@ When modifying or extending the collection:
 | Group       | `id`, `name`                        |
 
 # Relevant Resources
+- [Definition of Done](../../../../commercecommons/.agents/skills/definition-of-done/SKILL.md)
+- [Shared Postman Collection Tester Skill](../../../../commercecommons/.agents/skills/postman-collection-tester/SKILL.md)
 - [Postman Collection Guide](../../../../commercecommons/docs/backend/020-development/040-postman.md) – detailed documentation on collection structure, Newman usage, and configuration
 - [Public Price API Integration Guide](../../../services/doc/050-service-applications/010-priceprovider/010-public-price-api/010-integration-guide.md)
 - [Channels & Countries Business Guide](../../../../commercecommons/docs/backend/030-features/050-channels-countries/010-business-guide.md)
