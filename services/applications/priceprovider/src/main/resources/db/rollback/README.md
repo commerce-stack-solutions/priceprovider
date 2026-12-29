@@ -1,6 +1,6 @@
 # Database Migration Rollback Scripts (`db/rollback/`)
 
-This directory holds the paired rollback SQL scripts for every Flyway migration **after** the initial `1.0.0` baseline (see [ADR-004](../../../../../../../commercecommons/docs/backend/010-architecture/024-adr004-database-migrations-and-ddl-strategy.md)).
+This directory holds the paired rollback SQL scripts for every Flyway migration **after** the initial `1.0.0` baseline (see [ADR-004](../../../../../../../../commercecommons/docs/backend/010-architecture/024-adr004-database-migrations-and-ddl-strategy.md)).
 
 ## Rules
 
