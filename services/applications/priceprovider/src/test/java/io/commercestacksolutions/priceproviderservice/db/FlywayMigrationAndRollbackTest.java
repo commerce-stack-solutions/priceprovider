@@ -123,7 +123,17 @@ class FlywayMigrationAndRollbackTest {
         up.migrate();
         up.validate();
 
-        // 2. Down (execute rollback SQL + remove version entry from flyway_schema_history)
+        // 2. Down (verify rollback script has executable SQL, run it, and remove flyway_schema_history row)
+        String rollbackSql = rollbackScript.getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        String executableSql = rollbackSql
+                .replaceAll("(?s)/\\*.*?\\*/", "")
+                .replaceAll("(?m)--.*$", "")
+                .trim();
+        assertThat(executableSql)
+                .as("Rollback script %s for version %s must contain at least one executable SQL statement",
+                        rollbackScript.getFilename(), targetVersion.getVersion())
+                .isNotEmpty();
+
         try (Connection conn = DriverManager.getConnection(jdbcUrl, "sa", "")) {
             ScriptUtils.executeSqlScript(conn, rollbackScript);
             try (PreparedStatement ps = conn.prepareStatement(

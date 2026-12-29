@@ -20,9 +20,9 @@ For detailed information on the project's architecture, development guidelines, 
     ./gradlew clean build
     ```
 
-2.  **Run the service locally:**
+2.  **Run the service locally (H2 in-memory via `dev` profile):**
     ```bash
-    ./gradlew bootRun
+    ./gradlew bootRun --args='--spring.profiles.active=dev'
     ```
 
 ### Environment Configuration
@@ -233,9 +233,9 @@ export PPS_BASEURL=http://localhost:8080/
 
 ## Database Configuration
 
-### H2 Database (Default for Local Development)
+### H2 Database (Local Development via `dev` Profile)
 
-By default, the service uses H2 in-memory database when run locally via `./gradlew bootRun`. No additional configuration is needed.
+When run locally with the `dev` Spring profile (`./gradlew bootRun --args='--spring.profiles.active=dev'`), the service uses an H2 in-memory database with `ddl-auto: update` and `flyway.enabled: false`. No additional setup is needed.
 
 The H2 console is available at `http://localhost:8080/h2-console` with these credentials:
 - JDBC URL: `jdbc:h2:mem:priceProviderService`
