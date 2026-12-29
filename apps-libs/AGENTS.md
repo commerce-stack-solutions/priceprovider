@@ -1,24 +1,8 @@
-# Shared Angular Libraries (`apps-libs/`)
+# apps-libs — Agent Rules
 
-Shared Angular library projects built from the `apps/priceprovider/` workspace:
+The shared Angular libraries (`core`, `corebusiness`) live in the sibling repository `commercecommons/apps-libs/`.
 
-- **`core`** (`apps-libs/core/`): foundational UI, service, and utility library.
-- **`corebusiness`** (`apps-libs/corebusiness/`): reusable business-domain components and services; depends on `core`.
-
-## Build Order
-
-Run commands from `apps/priceprovider/`:
-
-```bash
-npm run ng -- build core
-npm run ng -- build corebusiness
-```
-
-Always build `core` before `corebusiness`, and rebuild both before `npm run build` when library changes affect `pricemanager-app`.
-
-## Guidelines
-
-- Follow the Angular component, signal, zoneless change detection, and template rules in [apps/priceprovider/AGENTS.md](../apps/priceprovider/AGENTS.md) and the [Angular Components Skill](../.agents/skills/angular-components/SKILL.md).
-- Export public symbols explicitly via each library's `src/public-api.ts`.
-- Keep libraries reusable and app-agnostic: do not import from `apps/priceprovider/src/`.
-- Reference docs: [Angular Development Guide](../apps/priceprovider/doc/020-development/010-development-guide.md) and [Component Documentation](../apps/priceprovider/doc/040-components/).
+- Never copy library source code back into `priceprovider/apps-libs/`.
+- Build `core` and `corebusiness` in `../commercecommons/apps-libs` (`npm ci && npm run build`) before building or testing `apps/priceprovider`.
+- Make library changes in `../commercecommons/apps-libs/` via a dedicated PR in `commerce-stack-solutions/commercecommons`.
+- See `../commercecommons/apps-libs/AGENTS.md` for shared library rules.

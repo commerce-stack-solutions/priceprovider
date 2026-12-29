@@ -1,8 +1,14 @@
 pluginManagement {
     repositories {
         gradlePluginPortal()
+        mavenCentral()
     }
-    includeBuild '../../platform/cdf-plugin'
+    def platformPath = System.getenv('COMMERCE_STACK_PLATFORM_DIR')
+            ?: '../../../../commercecommons/services/platform'
+    def platformDir = new File(platformPath).isAbsolute()
+            ? new File(platformPath)
+            : new File(settingsDir, platformPath)
+    includeBuild(new File(platformDir, 'cdf-plugin'))
 }
 
 plugins {
@@ -11,11 +17,32 @@ plugins {
 
 rootProject.name = 'priceprovider'
 
+// Platform base modules are referenced from the sibling commercecommons checkout.
+// Default layout:
+//   <workspace>/priceprovider     (this repo)
+//   <workspace>/commercecommons   (base modules in services/platform)
+// Override with -PcommerceStackPlatformDir=<path> or COMMERCE_STACK_PLATFORM_DIR.
+def configuredPlatformDir = providers.gradleProperty('commerceStackPlatformDir')
+        .orElse(providers.environmentVariable('COMMERCE_STACK_PLATFORM_DIR'))
+        .orNull
+def platformDir = configuredPlatformDir
+        ? file(configuredPlatformDir)
+        : file('../../../../commercecommons/services/platform')
+
+if (!platformDir.exists()) {
+    throw new GradleException(
+            "Shared platform modules not found at ${platformDir.absolutePath}. " +
+            "Check out commercecommons next to priceprovider or pass " +
+            "-PcommerceStackPlatformDir=/path/to/commercecommons/services/platform " +
+            "(or set COMMERCE_STACK_PLATFORM_DIR)."
+    )
+}
+
 include 'commons'
-project(':commons').projectDir = file('../../platform/commons')
+project(':commons').projectDir = platformDir.toPath().resolve('commons').toFile()
 
 include 'coreserviceapp'
-project(':coreserviceapp').projectDir = file('../../platform/coreserviceapp')
+project(':coreserviceapp').projectDir = platformDir.toPath().resolve('coreserviceapp').toFile()
 
 include 'corebusinessentities'
-project(':corebusinessentities').projectDir = file('../../platform/corebusinessentities')
+project(':corebusinessentities').projectDir = platformDir.toPath().resolve('corebusinessentities').toFile()

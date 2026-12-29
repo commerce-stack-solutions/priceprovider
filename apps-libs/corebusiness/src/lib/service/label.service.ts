@@ -1,1 +1,0 @@
-export { LabelService } from 'core';

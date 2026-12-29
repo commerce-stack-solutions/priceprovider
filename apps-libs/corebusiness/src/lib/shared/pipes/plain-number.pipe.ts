@@ -1,1 +1,0 @@
-export { PlainNumberPipe } from 'core';

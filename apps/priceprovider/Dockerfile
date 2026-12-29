@@ -1,21 +1,19 @@
 # Stage 1: Build stage
-# Use a Node.js image to build the Angular application
+# Use a Node.js image to build the shared base libraries (commercecommons) and Angular application
 FROM node:26-alpine AS builder
 
-# Set the working directory in the container
-WORKDIR /workspace/apps/priceprovider
-
-# Copy package files to download dependencies
-COPY apps/priceprovider/package.json apps/priceprovider/package-lock.json ./
-
-# Install dependencies
+# Build shared base libraries (core, corebusiness) from sibling commercecommons
+WORKDIR /workspace/commercecommons/apps-libs
+COPY commercecommons/apps-libs/package.json commercecommons/apps-libs/package-lock.json ./
 RUN npm ci
+COPY commercecommons/apps-libs/ ./
+RUN npm run build
 
-# Copy the source code
-COPY apps/priceprovider/ ./
-COPY apps-libs/ /workspace/apps-libs/
-
-# Build the application for production
+# Build the Price Manager Angular application
+WORKDIR /workspace/priceprovider/apps/priceprovider
+COPY priceprovider/apps/priceprovider/package.json priceprovider/apps/priceprovider/package-lock.json ./
+RUN npm ci
+COPY priceprovider/apps/priceprovider/ ./
 RUN npm run build
 
 # Stage 2: Runtime stage
@@ -26,16 +24,16 @@ FROM httpd:2.4-alpine
 RUN apk add --no-cache bash sed dos2unix
 
 # Copy the built application from the builder stage
-COPY --from=builder /workspace/apps/priceprovider/dist/pricemanager-app/browser /usr/local/apache2/htdocs/
+COPY --from=builder /workspace/priceprovider/apps/priceprovider/dist/pricemanager-app/browser /usr/local/apache2/htdocs/
 
 # Copy custom Apache configuration
-COPY apps/priceprovider/docker/httpd.conf /usr/local/apache2/conf/httpd.conf
+COPY priceprovider/apps/priceprovider/docker/httpd.conf /usr/local/apache2/conf/httpd.conf
 
 # Copy .htaccess file for URL rewriting
-COPY apps/priceprovider/docker/.htaccess /usr/local/apache2/htdocs/.htaccess
+COPY priceprovider/apps/priceprovider/docker/.htaccess /usr/local/apache2/htdocs/.htaccess
 
 # Copy the entrypoint script and fix line endings
-COPY apps/priceprovider/docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY priceprovider/apps/priceprovider/docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN dos2unix /usr/local/bin/entrypoint.sh && \
     chmod +x /usr/local/bin/entrypoint.sh
 

@@ -1,1 +1,0 @@
-export { LocalizedStringfieldEditComponent } from 'core';

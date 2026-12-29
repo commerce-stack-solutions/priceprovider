@@ -23,38 +23,47 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          path: priceprovider
+
+      - name: Checkout commercecommons (base libraries)
+        uses: actions/checkout@v7
+        with:
+          repository: commerce-stack-solutions/commercecommons
+          ref: develop
+          path: commercecommons
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
           node-version: '26'
           cache: 'npm'
-          cache-dependency-path: apps/priceprovider/package-lock.json
+          cache-dependency-path: |
+            commercecommons/apps-libs/package-lock.json
+            priceprovider/apps/priceprovider/package-lock.json
+
+      - name: Build shared base libraries (core, corebusiness)
+        working-directory: commercecommons/apps-libs
+        run: |
+          npm ci
+          npm run build
 
       - name: Install app dependencies
-        working-directory: apps/priceprovider
+        working-directory: priceprovider/apps/priceprovider
         run: npm ci
 
       - name: Install Playwright browsers
-        working-directory: apps/priceprovider
+        working-directory: priceprovider/apps/priceprovider
         run: npx playwright install --with-deps
 
-      - name: Build core library
-        working-directory: apps/priceprovider
-        run: npm run ng -- build core --configuration production
-
-      - name: Build corebusiness library
-        working-directory: apps/priceprovider
-        run: npm run ng -- build corebusiness --configuration production
-
       - name: Build application
-        working-directory: apps/priceprovider
+        working-directory: priceprovider/apps/priceprovider
         run: npm run build -- --configuration production
         env:
           NODE_ENV: test
 
       - name: Start application server
-        working-directory: apps/priceprovider
+        working-directory: priceprovider/apps/priceprovider
         run: |
           nohup npm run start -- --port 4200 > /tmp/app.log 2>&1 &
           sleep 15
@@ -64,7 +73,7 @@ jobs:
           PORT: 4200
 
       - name: Run Playwright tests
-        working-directory: apps/priceprovider
+        working-directory: priceprovider/apps/priceprovider
         run: npm run test:e2e
         env:
           CI: true

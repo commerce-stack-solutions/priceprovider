@@ -5,10 +5,10 @@
   "compilerOptions": {
     "paths": {
       "core": [
-        "./dist/core"
+        "./node_modules/core"
       ],
       "corebusiness": [
-        "./dist/corebusiness"
+        "./node_modules/corebusiness"
       ]
     },
     "strict": true,
@@ -39,10 +39,10 @@
       "path": "./tsconfig.spec.json"
     },
     {
-      "path": "../../apps-libs/core/tsconfig.lib.json"
+      "path": "../../../commercecommons/apps-libs/core/tsconfig.lib.json"
     },
     {
-      "path": "../../apps-libs/corebusiness/tsconfig.lib.json"
+      "path": "../../../commercecommons/apps-libs/corebusiness/tsconfig.lib.json"
     }
   ]
 }

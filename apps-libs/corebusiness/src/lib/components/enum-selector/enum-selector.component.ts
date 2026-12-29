@@ -1,1 +1,0 @@
-export { EnumSelectorComponent } from 'core';

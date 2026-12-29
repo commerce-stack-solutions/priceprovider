@@ -1,1 +1,0 @@
-export { LocalizedStringfieldViewComponent } from 'core';

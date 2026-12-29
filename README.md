@@ -3,92 +3,76 @@
 This repository contains the backend service and frontend application for the Price Provider project.
 
 ## Price Provider Service
-location: `services/platform/commons/**` and `services/applications/priceprovider/**`
+location: `services/applications/priceprovider/**` (platform base modules referenced from sibling `../commercecommons/services/platform/**`)
 
-A Java/Spring Boot backend that provides a RESTful API for managing and retrieving price information. The backend is split into a shared commons module and the priceprovider application module. For more details, see the [priceprovider README](services/applications/priceprovider/README.md).
+A Java/Spring Boot backend that provides a RESTful API for managing and retrieving price information. Shared platform modules (`cdf-plugin`, `commons`, `corebusinessentities`, `coreserviceapp`) live in the central [`commercecommons`](https://github.com/commerce-stack-solutions/commercecommons) repository. For more details, see the [priceprovider README](services/applications/priceprovider/README.md).
 
 ## Price Manager App
-location: `apps/priceprovider/**`
+location: `apps/priceprovider/**` (shared Angular libraries referenced from sibling `../commercecommons/apps-libs/**`)
 
 An Angular frontend application that consumes the price provider API to display and manage pricing data. For more details, see the [app README](apps/priceprovider/README.md).
 
-### Build and run Angular workspace (app + libraries)
+### Workspace layout (sibling checkout)
 
-All Angular workspace commands are run from:
+Check out `commercecommons` next to `priceprovider`:
 
-```bash
-cd apps/priceprovider
+```text
+<workspace>/
+  commercecommons/   # shared platform modules, Angular base libraries, docs & AI skills
+  priceprovider/     # this repository
 ```
 
-Install dependencies:
+### Build and run Angular app + shared libraries
+
+Build the shared base libraries (`core`, `corebusiness`) in `commercecommons` first:
 
 ```bash
-npm ci
-```
-
-Run the app locally:
-
-```bash
-npm start
-```
-
-`npm start` automatically builds the shared libraries before serving the app because the workspace packages are consumed via `./dist/<library>` paths.
-
-Build the app:
-
-```bash
-npm run build
-```
-
-Build shared libraries manually if needed:
-
-```bash
-npm run ng -- build core
-npm run ng -- build corebusiness
-```
-
-Verified local build order:
-
-```bash
-cd apps/priceprovider
+cd ../commercecommons/apps-libs
 npm ci
 npm run build
 ```
 
-`corebusiness` depends on `core`, so the app's `prebuild`/`prestart` hooks build the libraries first when using the standard commands.
+Then install, run, or build the Price Manager App from `apps/priceprovider`:
+
+```bash
+cd apps/priceprovider
+npm ci
+npm start        # local dev server
+npm run build    # production build
+npm test         # unit tests
+```
 
 ## Module and Application Overview
 
-This repository is organized into a clean, decoupled architecture separating the frontend client application from backend service and reusable platform modules:
+This repository is organized into a clean, decoupled architecture separating the frontend client application from the backend service, while referencing shared platform modules from [`commercecommons`](https://github.com/commerce-stack-solutions/commercecommons):
 
 ### 1. Frontend Client Application
-- **`apps/priceprovider/`** (Price Manager App): A standalone, modern web application built with Angular 22.3, TypeScript 6.0, Node.js 26 LTS, and Bootstrap/Tailwind CSS. Consumes the backend API to provide a comprehensive management interface for pricing operations. Contains an end-to-end test suite implemented with Playwright following the Page Object Model (POM) pattern.
-- **`apps-libs/`**: Shared Angular libraries extracted from the app workspace for reuse in other applications.
+- **`apps/priceprovider/`** (Price Manager App): A standalone, modern web application built with Angular 22.3, TypeScript 6.0, Node.js 26 LTS, and Bootstrap CSS. Consumes the backend API to provide a comprehensive management interface for pricing operations. Contains an end-to-end test suite implemented with Playwright following the Page Object Model (POM) pattern.
+- **`../commercecommons/apps-libs/`**: Shared Angular base libraries (`core`, `corebusiness`) consumed via `file:` dependencies and `preserveSymlinks`.
 
-### 2. Backend Modules & Service Applications (`services/`)
-Structured as a multi-module platform-to-application design to promote code reusability, modularity, and future support for multiple separated services:
+### 2. Backend Service & Shared Platform Modules
+- **Shared Platform Layer (`../commercecommons/services/platform/`)**: Reusable components, plugins, and libraries referenced via Gradle `projectDir` / `includeBuild`:
+  - **`cdf-plugin/`**: Custom Gradle plugin providing Common Definition Format (CDF) code generation.
+  - **`commons/`**: Shared core library containing utilities, exceptions, abstract mappers, and interceptors.
+  - **`corebusinessentities/`**: Core business master data (`Unit`, `Currency`, `TaxClass`, `Group`, `Organization`, `Language`, `Country`, `Channel`).
+  - **`coreserviceapp/`**: Standard RBAC/security module (`AppRole`, `AppPermission`).
 
-- **Platform Layer (`platform/`)**: Reusable components, plugins, and libraries that form the foundational stack for all application services:
-  - **`platform/cdf-plugin/`**: A custom Gradle plugin providing Common Definition Format (CDF) code generation. Generates JPA entities and schemas from build-time definition files.
-  - **`platform/commons/`**: Shared core library containing foundational utility classes, exception definitions, abstract mapper base classes, and request/response interceptors.
-  - **`platform/corebusinessentities/`**: Encapsulates core business master data (e.g., `Unit`, `Currency`, `TaxClass`, `Group`, `Organization`, and `Language`) including their persistence mappings, business validations, mapper classes, and REST endpoint controllers.
-  - **`platform/coreserviceapp/`**: Standard security module implementing application-level authentication, authorization (roles & permissions config), and endpoint security.
+- **Application Layer (`services/applications/`)**:
+  - **`services/applications/priceprovider/`**: Deployable Spring Boot backend service implementing pricing domain models (`PriceRowEntity`), bulk operations, and administrative/public pricing APIs.
 
-- **Application Layer (`applications/`)**: Deployable service applications that bundle reusable platform capabilities with specific business logic:
-  - **`applications/priceprovider/`**: A fully functional, standalone Spring Boot backend service. It implements specific pricing domain models (like `PriceRowEntity`), handles bulk create/update operations, secures endpoints, and exposes administrative and public pricing APIs. Dependending on `platform/` modules, it compiles and runs as an independent microservice.
-
-For development guidelines, architectural conventions, and project-specific information, please refer to the `AGENTS.md` file in the root directory and in each subproject directory.
+For development guidelines, architectural conventions, and AI skills, refer to `AGENTS.md` and the sibling [`commercecommons`](https://github.com/commerce-stack-solutions/commercecommons) repository.
 
 ## Local toolchain prerequisites
 
-- Backend: JDK 25 (LTS). Gradle 9.9.4 is provided by the checked-in wrapper (`./gradlew` in each service module); no local Gradle installation is required.
+- Sibling checkout of [`commercecommons`](https://github.com/commerce-stack-solutions/commercecommons) next to `priceprovider` (or set `COMMERCE_STACK_PLATFORM_DIR` for backend builds).
+- Backend: JDK 25 (LTS). Gradle 9.9.4 is provided by the checked-in wrapper (`./gradlew`); no local Gradle installation is required.
 - Frontend: Node.js 26 LTS (see `apps/priceprovider/.nvmrc`, e.g. `nvm use`) with the bundled npm. TypeScript stays on 6.0.3 because Angular 22 requires `>=6.0 <6.1`.
 
 ## Quick Start (Build & Run Dev Environment)
 
 The fastest way to get the entire stack running from a fresh clone is to use the all-in-one script at the repository root.
 
-**Prerequisites:** Docker Desktop must be installed and running.
+**Prerequisites:** Docker Desktop must be installed and running, and `commercecommons` must be checked out next to `priceprovider`.
 
 Linux / macOS:
 
@@ -132,4 +116,4 @@ To stop the stack run `docker compose down`.
 ## CI / Quality Gates
 
 - **PR Tests** (`.github/workflows/pr-tests.yml`): backend and frontend tests on pull requests against `develop`.
-- **SBOM / CVE Quality Gate** (`.github/workflows/sbom-cve.yml`): generates CycloneDX SBOMs for backend (Gradle `runtimeClasspath`) and frontend (npm production dependencies) and scans them for known CVEs with Grype. The gate requires **CVSS < 7.0** and fails on any high/critical finding. Details: [SBOM / CVE Quality Gate](services/doc/020-development/022-sbom-cve-quality-gate.md).
+- **SBOM / CVE Quality Gate** (`.github/workflows/sbom-cve.yml`): generates CycloneDX SBOMs for backend (Gradle `runtimeClasspath`) and frontend (npm production dependencies) and scans them for known CVEs with Grype. The gate requires **CVSS < 7.0** and fails on any high/critical finding. Details: [SBOM / CVE Quality Gate](../commercecommons/docs/backend/020-development/022-sbom-cve-quality-gate.md).
