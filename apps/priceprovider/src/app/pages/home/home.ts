@@ -1,9 +1,17 @@
 import { Component, inject, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoModule } from '@jsverse/transloco';
-import { LabelService, PermissionService, RegistryService, SessionService } from 'core';
-import { MenuRegistryLoader } from '../../menu-registry.loader';
-import { getItemLabel, getLink, getSectionLabel, getVisibleMenuSections } from '../../shared/menu-registry';
+import {
+  getItemLabel,
+  getLink,
+  getSectionLabel,
+  getVisibleMenuSections,
+  LabelService,
+  MenuRegistryLoader,
+  PermissionService,
+  RegistryService,
+  SessionService
+} from 'core';
 
 @Component({
   selector: 'app-home',
