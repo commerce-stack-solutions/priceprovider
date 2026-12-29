@@ -4,17 +4,17 @@ The PriceProvider Angular frontend is structured around pages, each composed of 
 
 ## AI Agent Skills
 
-The following skills are particularly relevant when working on the frontend:
-- [**Entity Creation & Update (Frontend Phase)**](../../.agents/skills/entity-creation-update/SKILL.md#phase-5---frontend--app-for-new-types-group-and-organization): Phase 5 provides guidance on implementing list views, detail views, and forms.
-- [**Angular Components**](../../.agents/skills/angular-components/SKILL.md): Developing modern Angular components using signals, standalone components, and reusable UI patterns.
-- [**Security & RBAC (Frontend)**](../../.agents/skills/security-rbac/SKILL.md#frontend-implementation): Implementing permission-based UI access control and OIDC authentication.
-- [**Translation**](../../.agents/skills/translation/SKILL.md): Managing i18n translation keys in the Angular application.
+The following skills live in the sibling `commercecommons` repository and are particularly relevant when working on the frontend:
+- [**Entity Creation & Update (Frontend Phase)**](../../../commercecommons/.agents/skills/entity-creation-update/SKILL.md#phase-5---frontend--app-for-new-types-group-and-organization): Phase 5 provides guidance on implementing list views, detail views, and forms.
+- [**Angular Components**](../../../commercecommons/.agents/skills/angular-components/SKILL.md): Developing modern Angular components using signals, standalone components, and reusable UI patterns.
+- [**Security & RBAC (Frontend)**](../../../commercecommons/.agents/skills/security-rbac/SKILL.md#frontend-implementation): Implementing permission-based UI access control and OIDC authentication.
+- [**Translation**](../../../commercecommons/.agents/skills/translation/SKILL.md): Managing i18n translation keys in the Angular application.
 
 ## Documentation
 
-For detailed development guides, component documentation, and implementation examples, see:
-- [Development Guide](doc/020-development/010-development-guide.md) - Comprehensive development patterns and best practices
-- [Component Documentation](doc/040-components/) - Detailed documentation for reusable components
+For detailed development guides, component documentation, and implementation examples, see the sibling `commercecommons` repository:
+- [Development Guide](../../../commercecommons/docs/frontend/020-development/010-development-guide.md) - Comprehensive development patterns and best practices
+- [Component Documentation](../../../commercecommons/docs/frontend/040-components/) - Detailed documentation for reusable components
 
 ## Technology Stack
 
@@ -51,8 +51,8 @@ apps/priceprovider/                   # Angular frontend
 ### Where to Place Components
 - **App-specific pages** (`home`, `pricerow`): `apps/priceprovider/src/app/pages/<entity-name>/`
 - **App-specific reusable components**: `apps/priceprovider/src/app/components/<entity-name>/` (currently not populated; create when adding app-only components)
-- **Shared UI components** (reusable across apps, e.g., `header`, `sidebar`, `localized-stringfield-edit`, `localized-stringfield-view`, `reference-edit`, `referencelist-edit`, `column-filter`, `enum-selector`, `info-section`, `language-switcher`): `apps-libs/core/src/lib/components/`
-- **Shared business-domain components** (e.g., `group-organization-create`; also re-exports core UI components): `apps-libs/corebusiness/src/lib/components/`
+- **Shared UI components** (reusable across apps, e.g., `header`, `sidebar`, `localized-stringfield-edit`, `localized-stringfield-view`, `reference-edit`, `referencelist-edit`, `column-filter`, `enum-selector`, `info-section`, `language-switcher`): `../../../commercecommons/apps-libs/core/src/lib/components/`
+- **Shared business-domain components** (e.g., `group-organization-create`; also re-exports core UI components): `../../../commercecommons/apps-libs/corebusiness/src/lib/components/`
 
 ## Angular / TypeScript Best Practices
 
@@ -155,7 +155,7 @@ When creating new entities, use POST to `/create` endpoint (ID generated server-
 **Form Change Tracking**:
 Track original values and build JSON Patch operations from form changes.
 
-For detailed implementation examples including change tracking and PATCH operation building, see [Development Guide - REST API Communication](doc/020-development/010-development-guide.md#rest-api-communication).
+For detailed implementation examples including change tracking and PATCH operation building, see [Development Guide - REST API Communication](../../../commercecommons/docs/frontend/020-development/010-development-guide.md#rest-api-communication).
 
 ## Pages and Components with Routes and URL Parameters
 
@@ -190,7 +190,7 @@ Autocomplete-enabled input for editing reference fields (foreign keys, entity re
 </app-reference-edit>
 ```
 
-**[View Full Documentation](doc/040-components/reference-edit.md)**
+**[View Full Documentation](../../../commercecommons/docs/frontend/040-components/reference-edit.md)**
 
 #### `localized-stringfield-edit` Component
 Comprehensive solution for editing multi-language text fields in forms.
@@ -216,7 +216,7 @@ Comprehensive solution for editing multi-language text fields in forms.
 </app-localized-stringfield-edit>
 ```
 
-**[View Full Documentation](doc/040-components/localized-stringfield-edit.md)**
+**[View Full Documentation](../../../commercecommons/docs/frontend/040-components/localized-stringfield-edit.md)**
 
 #### `localized-stringfield-view` Component
 Display component for multi-language fields in read-only/detail views.
@@ -283,4 +283,4 @@ When displaying validation errors from the backend:
 
 **Important**: Error messages from backend should NOT contain HTTP status codes, URLs, or technical details.
 
-For detailed error handling patterns and complete examples, see [Development Guide - Error Handling](doc/020-development/010-development-guide.md#error-handling).
+For detailed error handling patterns and complete examples, see [Development Guide - Error Handling](../../../commercecommons/docs/frontend/020-development/010-development-guide.md#error-handling).

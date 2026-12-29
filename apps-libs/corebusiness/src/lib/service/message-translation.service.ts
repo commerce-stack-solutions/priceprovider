@@ -1,1 +1,0 @@
-export { MessageTranslationService } from 'core';

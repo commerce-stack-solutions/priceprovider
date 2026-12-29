@@ -3,14 +3,10 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "prestart": "npm run ng -- build core && npm run ng -- build corebusiness",
     "start": "ng serve",
-    "prebuild": "npm run ng -- build core && npm run ng -- build corebusiness",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "pretest": "npm run ng -- build core && npm run ng -- build corebusiness",
     "test": "ng test pricemanager-app --watch=false --browsers=ChromeHeadless",
-    "pretest:unit": "npm run ng -- build core && npm run ng -- build corebusiness",
     "test:unit": "ng test pricemanager-app --watch=false --browsers=ChromeHeadless",
     "test:e2e": "playwright test -c tests/e2e/playwright.config.ts",
     "test:e2e:ui": "playwright test -c tests/e2e/playwright.config.ts --ui",
@@ -49,6 +45,8 @@
     "angular-oauth2-oidc": "^22.0.2",
     "bootstrap": "^5.3.9",
     "bootstrap-icons": "^1.13.2",
+    "core": "file:../../../commercecommons/apps-libs/dist/core",
+    "corebusiness": "file:../../../commercecommons/apps-libs/dist/corebusiness",
     "rxjs": "^7.8.2",
     "tslib": "^2.9.1"
   },

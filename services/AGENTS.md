@@ -1,15 +1,15 @@
 # Java Backend Guidelines
 
-Shared rules for all backend modules under `services/` (both `services/platform/` and `services/applications/`).
+Rules for backend modules in `priceprovider/services/`. Shared platform modules (`cdf-plugin`, `commons`, `corebusinessentities`, `coreserviceapp`) and generic backend documentation live in the sibling `commercecommons` repository (`../../commercecommons/services/` and `../../commercecommons/docs/backend/`).
 
 ## Relevant Skills
 
-- [**Entity Creation & Update (Backend Phases 1–4)**](../.agents/skills/entity-creation-update/SKILL.md#phase-1---domain-entity-setup---data-access-layer)
-- [**Query Filtering**](../.agents/skills/query-filtering/SKILL.md)
-- [**Bulk Operations**](../.agents/skills/bulk-operations/SKILL.md)
-- [**Security & RBAC (Backend)**](../.agents/skills/security-rbac/SKILL.md#backend-implementation)
+- [**Entity Creation & Update (Backend Phases 1–4)**](../../commercecommons/.agents/skills/entity-creation-update/SKILL.md#phase-1---domain-entity-setup---data-access-layer)
+- [**Query Filtering**](../../commercecommons/.agents/skills/query-filtering/SKILL.md)
+- [**Bulk Operations**](../../commercecommons/.agents/skills/bulk-operations/SKILL.md)
+- [**Security & RBAC (Backend)**](../../commercecommons/.agents/skills/security-rbac/SKILL.md#backend-implementation)
 - [**Postman Collection Tester**](../.agents/skills/postman-collection-tester/SKILL.md)
-- [**Translation**](../.agents/skills/translation/SKILL.md)
+- [**Translation**](../../commercecommons/.agents/skills/translation/SKILL.md)
 
 ## Technology Stack
 
@@ -19,8 +19,8 @@ Shared rules for all backend modules under `services/` (both `services/platform/
 
 ## Module Layout
 
-- `services/platform/`: reusable modules (`cdf-plugin`, `commons`, `corebusinessentities`, `coreserviceapp`)
-- `services/applications/`: deployable Spring Boot services (e.g., `priceprovider`)
+- `../../commercecommons/services/platform/`: reusable platform modules (`cdf-plugin`, `commons`, `corebusinessentities`, `coreserviceapp`), referenced via `settings.gradle`
+- `services/applications/`: deployable Spring Boot services (`priceprovider`)
 
 ## Architectural Layers
 
@@ -60,19 +60,20 @@ Flow: `Client -> Controller -> Facade -> Service -> Repository` (`Facade` conver
 
 ## REST API Summary
 
-- Full specification (response formats, `$expand`, sortable fields, payloads, status codes): [REST API Conventions](doc/020-development/017-rest-api-conventions.md).
+- Full specification (response formats, `$expand`, sortable fields, payloads, status codes): [REST API Conventions](../../commercecommons/docs/backend/020-development/017-rest-api-conventions.md).
 - Updates use `PATCH /admin/api/{plural}/{id}` (RFC 6902 JSON Patch, `application/json-patch+json`); known-ID creation/replacement uses `PUT /admin/api/{plural}/{id}`; server-generated ID creation uses `POST /admin/api/{plural}/create`.
 - Bulk endpoints: `POST /admin/api/{plural}/bulk-create-or-update` (max 100 items; exception: `TaxClassController` currently uses `/create-or-update-all`) and `POST /admin/api/{plural}/bulk-delete`.
 - When REST endpoints or schemas change, update OpenAPI annotations and the Postman collection.
 
 ## Documentation
 
-- [Architecture Documentation](doc/)
-- [Development Guide](doc/020-development/010-development-guide.md)
-- [Data Access Layer](doc/020-development/011-development-guide-data-access-layer.md)
-- [Service Layer (IDD & Validation)](doc/020-development/012-development-guide-service-layer.md)
-- [Facade Layer (Mapper, PatchMapper, `$expand`)](doc/020-development/013-development-guide-facade-layer.md)
-- [Controller Layer (Exceptions, OpenAPI, PATCH)](doc/020-development/014-development-guide-controller-layer.md)
-- [CDF Code Generation Guide](doc/020-development/016-cdf-code-generation-guide.md)
-- [REST API Conventions](doc/020-development/017-rest-api-conventions.md)
-- [SBOM / CVE Quality Gate](doc/020-development/022-sbom-cve-quality-gate.md)
+- [Price Provider Service Docs](doc/)
+- [Shared Backend Platform Docs](../../commercecommons/docs/backend/)
+- [Development Guide](../../commercecommons/docs/backend/020-development/010-development-guide.md)
+- [Data Access Layer](../../commercecommons/docs/backend/020-development/011-development-guide-data-access-layer.md)
+- [Service Layer (IDD & Validation)](../../commercecommons/docs/backend/020-development/012-development-guide-service-layer.md)
+- [Facade Layer (Mapper, PatchMapper, `$expand`)](../../commercecommons/docs/backend/020-development/013-development-guide-facade-layer.md)
+- [Controller Layer (Exceptions, OpenAPI, PATCH)](../../commercecommons/docs/backend/020-development/014-development-guide-controller-layer.md)
+- [CDF Code Generation Guide](../../commercecommons/docs/backend/020-development/016-cdf-code-generation-guide.md)
+- [REST API Conventions](../../commercecommons/docs/backend/020-development/017-rest-api-conventions.md)
+- [SBOM / CVE Quality Gate](../../commercecommons/docs/backend/020-development/022-sbom-cve-quality-gate.md)

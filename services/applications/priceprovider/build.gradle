@@ -95,7 +95,7 @@ project(':corebusinessentities') {
     }
 }
 
-// SBOM / CVE quality gate (see services/doc/020-development/022-sbom-cve-quality-gate.md):
+// SBOM / CVE quality gate (see commercecommons/docs/backend/020-development/022-sbom-cve-quality-gate.md):
 // Only the resolved runtimeClasspath (incl. transitive dependencies and the
 // platform subprojects) goes into the SBOM; test dependencies are excluded.
 // The aggregate SBOM is written to build/reports/cyclonedx/bom.json and is

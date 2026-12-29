@@ -7,7 +7,7 @@ name: SBOM / CVE Quality Gate
 # Quality gate: CVSS < 7.0. The scan fails the job on any finding with
 # severity "high" or "critical" (CVSS >= 7.0), including findings without an
 # available fix (only-fixed stays false). See
-# services/doc/020-development/022-sbom-cve-quality-gate.md.
+# commercecommons/docs/backend/020-development/022-sbom-cve-quality-gate.md.
 
 on:
   pull_request:
@@ -45,6 +45,13 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Check out commercecommons (platform modules)
+        uses: actions/checkout@v4
+        with:
+          repository: commerce-stack-solutions/commercecommons
+          ref: develop
+          path: commercecommons-sibling
+
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:
@@ -53,6 +60,8 @@ jobs:
           cache: gradle
 
       - name: Generate backend SBOM (CycloneDX, runtimeClasspath)
+        env:
+          COMMERCE_STACK_PLATFORM_DIR: ${{ github.workspace }}/commercecommons-sibling/services/platform
         run: |
           chmod +x ./gradlew
           ./gradlew cyclonedxBom
@@ -97,18 +106,35 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: apps/priceprovider
+        working-directory: priceprovider/apps/priceprovider
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          path: priceprovider
+
+      - name: Check out commercecommons (base libraries)
+        uses: actions/checkout@v4
+        with:
+          repository: commerce-stack-solutions/commercecommons
+          ref: develop
+          path: commercecommons
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: '26'
           cache: npm
-          cache-dependency-path: apps/priceprovider/package-lock.json
+          cache-dependency-path: |
+            commercecommons/apps-libs/package-lock.json
+            priceprovider/apps/priceprovider/package-lock.json
+
+      - name: Build shared base libraries (core, corebusiness)
+        working-directory: commercecommons/apps-libs
+        run: |
+          npm ci
+          npm run build
 
       - name: Install dependencies
         run: npm ci
@@ -120,7 +146,7 @@ jobs:
         id: scan
         uses: anchore/scan-action@v7.4.2
         with:
-          sbom: ${{ github.workspace }}/apps/priceprovider/sbom-frontend.cdx.json
+          sbom: ${{ github.workspace }}/priceprovider/apps/priceprovider/sbom-frontend.cdx.json
           grype-version: v0.121.3
           fail-build: true
           severity-cutoff: high
@@ -145,7 +171,7 @@ jobs:
         with:
           name: sbom-frontend
           path: |
-            apps/priceprovider/sbom-frontend.cdx.json
+            priceprovider/apps/priceprovider/sbom-frontend.cdx.json
             ${{ steps.scan.outputs.sarif }}
           if-no-files-found: warn
           retention-days: 90

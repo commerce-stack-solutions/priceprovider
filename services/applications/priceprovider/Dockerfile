@@ -12,25 +12,23 @@ RUN apt-get update && \
     update-ca-certificates -f && \
     rm -rf /var/lib/apt/lists/*
 
-# Set the working directory in the container
-WORKDIR /workspace/app
+# Set the working directory in the container (parent workspace containing commercecommons/ and priceprovider/)
+WORKDIR /workspace
 
-# Copy the cdf-plugin (build logic plugin)
-COPY platform/cdf-plugin platform/cdf-plugin
-
-# Copy the platform libraries
-COPY platform/commons platform/commons
-COPY platform/corebusinessentities platform/corebusinessentities
-COPY platform/coreserviceapp platform/coreserviceapp
+# Copy the platform modules from sibling commercecommons
+COPY commercecommons/services/platform/cdf-plugin commercecommons/services/platform/cdf-plugin
+COPY commercecommons/services/platform/commons commercecommons/services/platform/commons
+COPY commercecommons/services/platform/corebusinessentities commercecommons/services/platform/corebusinessentities
+COPY commercecommons/services/platform/coreserviceapp commercecommons/services/platform/coreserviceapp
 
 # Copy the priceprovider application files
-COPY applications/priceprovider applications/priceprovider
+COPY priceprovider/services/applications/priceprovider priceprovider/services/applications/priceprovider
 
 # Grant execution rights and ensure LF line endings for the priceprovider gradlew
-RUN sed -i 's/\r$//' ./applications/priceprovider/gradlew && chmod +x ./applications/priceprovider/gradlew
+RUN sed -i 's/\r$//' ./priceprovider/services/applications/priceprovider/gradlew && chmod +x ./priceprovider/services/applications/priceprovider/gradlew
 
 # Build the application from the priceprovider root directory
-WORKDIR /workspace/app/applications/priceprovider
+WORKDIR /workspace/priceprovider/services/applications/priceprovider
 RUN ./gradlew bootJar --no-daemon
 
 # Stage 2: Runtime stage
@@ -45,13 +43,13 @@ WORKDIR /app
 
 # The application requires the 'initialize' data directory to be present.
 # It is located in the priceprovider application module.
-COPY applications/priceprovider/src/main/resources/initialize /app/initialize/
+COPY priceprovider/services/applications/priceprovider/src/main/resources/initialize /app/initialize/
 
 # Set the environment variable to inform the application where to find the data files.
 ENV SERVICE_CONFIG_INITIALIZE_DATA_FOLDER=/app/initialize/
 
 # Copy the built JAR from the builder stage to the final image
-COPY --from=builder /workspace/app/applications/priceprovider/build/libs/*.jar app.jar
+COPY --from=builder /workspace/priceprovider/services/applications/priceprovider/build/libs/*.jar app.jar
 
 # Expose the port on which the application will run
 EXPOSE 8080

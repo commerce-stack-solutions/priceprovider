@@ -1,1 +1,0 @@
-export { ModalService } from 'core';

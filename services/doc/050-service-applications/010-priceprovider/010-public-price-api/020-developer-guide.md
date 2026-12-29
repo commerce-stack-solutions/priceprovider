@@ -218,4 +218,4 @@ mockMvc.perform(get("/public/api/dach-sales-channel/DE/pricerows/SALES_PRICE/of/
 ## Further Reading
 
 - [Public Price API Integration Guide](./010-integration-guide.md)
-- [Development Guide](../../020-development/010-development-guide.md)
+- [Development Guide](../../../../../../commercecommons/docs/backend/020-development/010-development-guide.md)

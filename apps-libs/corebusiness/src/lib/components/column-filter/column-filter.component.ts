@@ -1,1 +1,0 @@
-export { ColumnFilterComponent } from 'core';

@@ -40,18 +40,21 @@ ng version
 
 ## Build order for app + shared libraries
 
-The Angular workspace root is this folder (`apps/priceprovider`), while shared libraries are located in `../../apps-libs`.
+The shared base libraries (`core`, `corebusiness`) live in the sibling [`commercecommons`](https://github.com/commerce-stack-solutions/commercecommons) repository (`../../../commercecommons/apps-libs`).
 
-From `apps/priceprovider`, use this order:
+Build the shared libraries first, then build this app:
 
 ```bash
+cd ../../../commercecommons/apps-libs
 npm ci
-npm run ng -- build core
-npm run ng -- build corebusiness
+npm run build
+
+cd ../../priceprovider/apps/priceprovider
+npm ci
 npm run build
 ```
 
-`corebusiness` depends on `core`, so build `core` first whenever library code changed.
+`corebusiness` depends on `core` (handled by `npm run build` in `commercecommons/apps-libs`). Rebuild `commercecommons/apps-libs` whenever shared library code changes.
 
 ## Development server
 
