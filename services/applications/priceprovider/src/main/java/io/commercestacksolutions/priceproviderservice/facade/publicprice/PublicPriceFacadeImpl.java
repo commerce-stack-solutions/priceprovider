@@ -5,6 +5,7 @@ import io.commercestacksolutions.commons.mapper.RestResponseMappingContext;
 import io.commercestacksolutions.commons.mapper.exception.DataMappingException;
 import io.commercestacksolutions.corebusinessentities.dataaccess.channel.entity.ChannelEntity;
 import io.commercestacksolutions.priceproviderservice.dataaccess.channel.pricerepresentationmode.PriceRepresentationModeDefinition;
+import io.commercestacksolutions.priceproviderservice.dataaccess.channel.pricerepresentationmode.PriceRepresentationModeRegistry;
 import io.commercestacksolutions.corebusinessentities.dataaccess.country.entity.CountryEntity;
 import io.commercestacksolutions.priceproviderservice.dataaccess.pricerow.entity.PriceRowEntity;
 import io.commercestacksolutions.priceproviderservice.dataaccess.pricerow.pricetype.PriceType;
@@ -16,7 +17,6 @@ import io.commercestacksolutions.corebusinessentities.service.country.CountrySer
 import io.commercestacksolutions.priceproviderservice.service.publicprice.PublicPriceService;
 import io.commercestacksolutions.priceproviderservice.service.publicprice.model.PriceMatchingCriteria;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,12 +28,14 @@ import java.util.stream.Collectors;
 @Component
 public class PublicPriceFacadeImpl implements PublicPriceFacade {
 
+    private static final String DEFAULT_PRICE_REPRESENTATION_MODE = "FORCE_GROSS";
+
     private final PublicPriceService publicPriceService;
     private final PublicPriceMapper publicPriceMapper;
     private final ChannelCountryGuard channelCountryGuard;
     private final ChannelService channelService;
     private final CountryService countryService;
-    private final ApplicationContext applicationContext;
+    private final PriceRepresentationModeRegistry priceRepresentationModeRegistry;
 
     @Autowired
     public PublicPriceFacadeImpl(
@@ -42,13 +44,13 @@ public class PublicPriceFacadeImpl implements PublicPriceFacade {
             ChannelCountryGuard channelCountryGuard,
             ChannelService channelService,
             CountryService countryService,
-            ApplicationContext applicationContext) {
+            PriceRepresentationModeRegistry priceRepresentationModeRegistry) {
         this.publicPriceService = publicPriceService;
         this.publicPriceMapper = publicPriceMapper;
         this.channelCountryGuard = channelCountryGuard;
         this.channelService = channelService;
         this.countryService = countryService;
-        this.applicationContext = applicationContext;
+        this.priceRepresentationModeRegistry = priceRepresentationModeRegistry;
     }
 
     private PriceRepresentationModeDefinition resolvePriceRepresentationMode(String channelId) {
@@ -56,13 +58,13 @@ public class PublicPriceFacadeImpl implements PublicPriceFacade {
         if (channel != null
                 && channel.getPriceRepresentationMode() != null
                 && !channel.getPriceRepresentationMode().isBlank()) {
-            try {
-                return applicationContext.getBean(
-                        channel.getPriceRepresentationMode(), PriceRepresentationModeDefinition.class);
-            } catch (Exception ignored) {
+            PriceRepresentationModeDefinition resolved =
+                    priceRepresentationModeRegistry.get(channel.getPriceRepresentationMode());
+            if (resolved != null) {
+                return resolved;
             }
         }
-        return applicationContext.getBean("FORCE_GROSS", PriceRepresentationModeDefinition.class);
+        return priceRepresentationModeRegistry.get(DEFAULT_PRICE_REPRESENTATION_MODE);
     }
 
     /**

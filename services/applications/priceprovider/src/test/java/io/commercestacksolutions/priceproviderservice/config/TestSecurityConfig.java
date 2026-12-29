@@ -88,6 +88,7 @@ public class TestSecurityConfig {
                 "priceprovider.admin:PriceRow:read",
                 "priceprovider.admin:PriceRow:write",
                 "priceprovider.admin:PriceRow:delete",
+                "priceprovider.admin:ServiceInitialization:write",
                 "priceprovider.admin:TaxClass:read",
                 "priceprovider.admin:TaxClass:write",
                 "priceprovider.admin:TaxClass:delete",
