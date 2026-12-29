@@ -1,5 +1,6 @@
 package io.commercestacksolutions.priceproviderservice.config.security;
 
+import io.commercestacksolutions.coreserviceapp.config.security.BaseJwtClaimsExtractor;
 import io.commercestacksolutions.coreserviceapp.service.approle.AppRoleService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,11 +28,11 @@ public class JwtClaimsExtractorTest {
     @Mock
     private Jwt jwt;
 
-    private JwtClaimsExtractor jwtClaimsExtractor;
+    private BaseJwtClaimsExtractor jwtClaimsExtractor;
 
     @BeforeEach
     public void setup() {
-        jwtClaimsExtractor = new JwtClaimsExtractor(oidcProperties, appRoleService);
+        jwtClaimsExtractor = new BaseJwtClaimsExtractor(oidcProperties, appRoleService);
     }
 
     @Test

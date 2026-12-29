@@ -5,7 +5,7 @@ import io.commercestacksolutions.commons.exception.NotFoundException;
 import io.commercestacksolutions.commons.mapper.exception.DataMappingException;
 import io.commercestacksolutions.priceproviderservice.dataaccess.pricerow.pricetype.PriceType;
 import io.commercestacksolutions.priceproviderservice.dataaccess.pricerow.pricetype.PriceTypeRegistry;
-import io.commercestacksolutions.priceproviderservice.config.security.JwtClaimsExtractor;
+import io.commercestacksolutions.coreserviceapp.config.security.BaseJwtClaimsExtractor;
 import io.commercestacksolutions.priceproviderservice.facade.publicprice.PublicPriceFacade;
 import io.commercestacksolutions.priceproviderservice.facade.publicprice.restentity.PublicPriceListRestEntity;
 import io.commercestacksolutions.priceproviderservice.facade.publicprice.restentity.PublicPriceRestEntity;
@@ -43,11 +43,11 @@ import java.util.Set;
 public class PublicPriceController {
 
     private final PublicPriceFacade publicPriceFacade;
-    private final JwtClaimsExtractor jwtClaimsExtractor;
+    private final BaseJwtClaimsExtractor jwtClaimsExtractor;
     private final PriceTypeRegistry priceTypeRegistry;
 
     @Autowired
-    public PublicPriceController(PublicPriceFacade publicPriceFacade, JwtClaimsExtractor jwtClaimsExtractor, PriceTypeRegistry priceTypeRegistry) {
+    public PublicPriceController(PublicPriceFacade publicPriceFacade, BaseJwtClaimsExtractor jwtClaimsExtractor, PriceTypeRegistry priceTypeRegistry) {
         this.publicPriceFacade = publicPriceFacade;
         this.jwtClaimsExtractor = jwtClaimsExtractor;
         this.priceTypeRegistry = priceTypeRegistry;

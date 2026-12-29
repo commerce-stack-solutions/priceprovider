@@ -3,7 +3,7 @@ package io.commercestacksolutions.priceproviderservice.web.controller.publicapi;
 import io.commercestacksolutions.commons.exception.NotFoundException;
 import io.commercestacksolutions.priceproviderservice.dataaccess.pricerow.pricetype.PriceType;
 import io.commercestacksolutions.priceproviderservice.dataaccess.pricerow.pricetype.PriceTypeRegistry;
-import io.commercestacksolutions.priceproviderservice.config.security.JwtClaimsExtractor;
+import io.commercestacksolutions.coreserviceapp.config.security.BaseJwtClaimsExtractor;
 import io.commercestacksolutions.priceproviderservice.facade.publicprice.PublicPriceFacade;
 import io.commercestacksolutions.priceproviderservice.facade.publicprice.restentity.PublicPriceListRestEntity;
 import io.commercestacksolutions.priceproviderservice.facade.publicprice.restentity.PublicPriceRestEntity;
@@ -42,7 +42,7 @@ public class PublicPriceControllerTest {
     private PublicPriceFacade publicPriceFacade;
 
     @MockitoBean
-    private JwtClaimsExtractor jwtClaimsExtractor;
+    private BaseJwtClaimsExtractor jwtClaimsExtractor;
 
     @MockitoBean
     private PriceTypeRegistry priceTypeRegistry;
