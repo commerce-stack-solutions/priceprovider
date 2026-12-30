@@ -46,19 +46,22 @@ cd services/applications/priceprovider
 
 Shared platform AI skills live in the sibling repository `../commercecommons/.agents/skills/`:
 
+- [**Definition of Done**](../commercecommons/.agents/skills/definition-of-done/SKILL.md) *(mandatory for every change: Unit Tests, Integration/Controller & Security Tests, Postman/Newman Tests, Technical Docs, and User Guide)*
 - [**Entity Creation & Update**](../commercecommons/.agents/skills/entity-creation-update/SKILL.md)
 - [**Query Filtering**](../commercecommons/.agents/skills/query-filtering/SKILL.md)
 - [**Bulk Operations**](../commercecommons/.agents/skills/bulk-operations/SKILL.md)
 - [**Security & RBAC**](../commercecommons/.agents/skills/security-rbac/SKILL.md)
 - [**Angular Components**](../commercecommons/.agents/skills/angular-components/SKILL.md)
 - [**Translation**](../commercecommons/.agents/skills/translation/SKILL.md)
+- [**Postman Collection Tester (Platform)**](../commercecommons/.agents/skills/postman-collection-tester/SKILL.md)
 
 Price Provider-specific skill in this repository:
 
-- [**Postman Collection Tester**](.agents/skills/postman-collection-tester/SKILL.md)
+- [**Postman Collection Tester (Price Provider)**](.agents/skills/postman-collection-tester/SKILL.md)
 
 ## Contribution Guidelines
 
+- **Mandatory Definition of Done:** Every feature or fix MUST extend and execute **Unit Tests**, **Integration/Controller & Security Tests**, and **Postman/Newman Tests** (`postman/pps-postmancollection.json`), and update both **Technical Documentation** and the **User Guide / Business Guides** (see `../commercecommons/.agents/skills/definition-of-done/SKILL.md`).
 - Do not invent, refactor, or optimize beyond the scope of your task.
 - Always work with the existing codebase and reuse established patterns.
 - Follow project-specific conventions and examples as documented in `../commercecommons/docs/` and `services/doc/`.
